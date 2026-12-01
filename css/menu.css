@@ -13,10 +13,11 @@
 }
 
 #menu-bg-canvas {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.58);
+  filter: brightness(0.76);
 }
 
 .menu-container {

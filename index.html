@@ -16,7 +16,7 @@
     <!-- ==================== MAIN MENU SCREEN ==================== -->
     <section id="screen-menu" class="screen active">
       <div class="menu-bg-canvas-wrap">
-        <canvas id="menu-bg-canvas" width="320" height="180"></canvas>
+        <canvas id="menu-bg-canvas" width="480" height="270"></canvas>
       </div>
       <div class="menu-container pixel-panel-dark">
         <div class="game-logo">
@@ -94,12 +94,12 @@
       <header class="game-hud-top pixel-panel">
         <div class="hud-group">
           <div class="hud-stat hp-stat" title="Kingdom HP">
-            <canvas id="hud-icon-heart" width="16" height="16"></canvas>
+            <canvas id="hud-icon-heart" width="24" height="24"></canvas>
             <span class="hud-label">HP</span>
             <span id="hud-hp" class="hud-value">20/20</span>
           </div>
           <div class="hud-stat gold-stat" title="Gold">
-            <canvas id="hud-icon-gold" width="16" height="16"></canvas>
+            <canvas id="hud-icon-gold" width="24" height="24"></canvas>
             <span class="hud-label">GOLD</span>
             <span id="hud-gold" class="hud-value">150</span>
           </div>
@@ -142,13 +142,14 @@
 
       <!-- Main Battlefield Canvas Container -->
       <main class="battlefield-stage">
+        <canvas id="game-bg-canvas" width="480" height="270"></canvas>
         <div class="canvas-wrapper" id="canvas-wrapper">
-          <canvas id="game-canvas" width="640" height="360"></canvas>
+          <canvas id="game-canvas" width="960" height="540"></canvas>
 
           <!-- Contextual Selected Troop Inspector Overlay -->
           <div id="troop-inspector" class="troop-inspector pixel-panel hidden">
             <div class="inspector-header">
-              <canvas id="inspector-portrait" width="32" height="32"></canvas>
+              <canvas id="inspector-portrait" width="48" height="48"></canvas>
               <div>
                 <div id="inspector-name" class="inspector-name">Archer Lv.1</div>
                 <div id="inspector-element" class="inspector-element">Neutral • Ranged DPS</div>
@@ -211,12 +212,12 @@
           <div class="launcher-controls-row">
             <div class="orb-queue-box" title="Current &amp; Next Queued Orb (Right-Click or Q to swap)">
               <div class="orb-slot current-orb">
-                <canvas id="canvas-current-orb" width="32" height="32"></canvas>
+                <canvas id="canvas-current-orb" width="24" height="24"></canvas>
                 <span>NOW</span>
               </div>
               <div class="orb-arrow">◄</div>
               <div class="orb-slot next-orb" id="btn-swap-orb" title="Swap Next Orb (Q or Right-Click)">
-                <canvas id="canvas-next-orb" width="16" height="16"></canvas>
+                <canvas id="canvas-next-orb" width="24" height="24"></canvas>
                 <span>NEXT</span>
               </div>
             </div>

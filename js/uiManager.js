@@ -46,8 +46,8 @@ window.EF.UIManager = class UIManager {
     const wrapper = document.getElementById('canvas-wrapper');
     if (!stage || !wrapper) return;
 
-    const availW = Math.max(0, (stage.clientWidth || 0) - 8);
-    const availH = Math.max(0, (stage.clientHeight || 0) - 8);
+    const availW = Math.max(0, (stage.clientWidth || 0) - 6);
+    const availH = Math.max(0, (stage.clientHeight || 0) - 6);
     if (!availW || !availH) return;
 
     const baseW = window.EF.CONFIG.CANVAS_WIDTH;
@@ -55,14 +55,17 @@ window.EF.UIManager = class UIManager {
 
     let targetW;
     let targetH;
-    if (availW >= baseW && availH >= baseH) {
-      const intScale = Math.max(1, Math.floor(Math.min(availW / baseW, availH / baseH)));
+    const intScale = Math.floor(Math.min(availW / baseW, availH / baseH));
+
+    // Snap to exact integer scale (1x = 960x540, 2x = 1920x1080) if it fills >= 82% of stage height,
+    // otherwise scale proportionally 16:9 with nearest-neighbor rendering so the map fills the stage cleanly.
+    if (intScale >= 1 && (baseH * intScale) >= availH * 0.82 && (baseW * intScale) <= availW) {
       targetW = baseW * intScale;
       targetH = baseH * intScale;
     } else {
       const fitScale = Math.min(availW / baseW, availH / baseH);
-      targetW = Math.max(160, Math.floor(baseW * fitScale));
-      targetH = Math.max(90, Math.floor(baseH * fitScale));
+      targetW = Math.max(240, Math.floor(baseW * fitScale));
+      targetH = Math.max(135, Math.floor(baseH * fitScale));
     }
 
     wrapper.style.width = `${targetW}px`;
@@ -73,12 +76,12 @@ window.EF.UIManager = class UIManager {
     const hCtx = document.getElementById('hud-icon-heart').getContext('2d');
     hCtx.imageSmoothingEnabled = false;
     const heart = this.game.assets.getSprite('icon_heart');
-    if (heart) hCtx.drawImage(heart, 0, 0, 16, 16);
+    if (heart) hCtx.drawImage(heart, 0, 0, 24, 24);
 
     const gCtx = document.getElementById('hud-icon-gold').getContext('2d');
     gCtx.imageSmoothingEnabled = false;
     const gold = this.game.assets.getSprite('icon_gold');
-    if (gold) gCtx.drawImage(gold, 0, 0, 16, 16);
+    if (gold) gCtx.drawImage(gold, 0, 0, 24, 24);
   }
 
   showScreen(name) {
@@ -356,64 +359,164 @@ window.EF.UIManager = class UIManager {
   drawMenuLogoEmblem() {
     const wrap = document.getElementById('logo-emblem');
     const c = document.createElement('canvas');
-    c.width = 48;
-    c.height = 48;
+    c.width = 56;
+    c.height = 56;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     const orbs = ['ice', 'water', 'fire', 'wind', 'lightning'];
     orbs.forEach((el, i) => {
       const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
       const spr = this.game.assets.getSprite(`orb_${el}`);
-      if (spr) ctx.drawImage(spr, Math.round(24 + Math.cos(ang) * 15 - 8), Math.round(24 + Math.sin(ang) * 15 - 8));
+      if (spr) ctx.drawImage(spr, Math.round(28 + Math.cos(ang) * 17 - 10), Math.round(28 + Math.sin(ang) * 17 - 10), 20, 20);
     });
     const center = this.game.assets.getSprite('orb_neutral');
-    if (center) ctx.drawImage(center, 16, 16);
+    if (center) ctx.drawImage(center, 18, 18, 20, 20);
     wrap.innerHTML = '';
     wrap.appendChild(c);
   }
 
+  drawPixelLandscapeWallpaper(ctx, W, H, phase, biome = 'menu') {
+    const palettes = {
+      menu: { sky: ['#0d091f', '#171136', '#241a4d', '#332461'], m1: '#1c153b', m2: '#15102e', ground: '#142b22', hill: '#1c3d2e', tree: '#0f241b', glow: '#ffd866' },
+      forest: { sky: ['#0b161c', '#13242e', '#1c353d', '#284a48'], m1: '#18332b', m2: '#122621', ground: '#16301f', hill: '#1e422b', tree: '#0e2115', glow: '#6ef3a5' },
+      snow: { sky: ['#0c1729', '#142642', '#1f395e', '#2e517d'], m1: '#233b5c', m2: '#182b45', ground: '#4a6b8a', hill: '#668cad', tree: '#1d3752', glow: '#7ee8fa' },
+      volcano: { sky: ['#17080a', '#290d10', '#401414', '#5c1f16'], m1: '#361314', m2: '#240c0d', ground: '#261312', hill: '#3b1c19', tree: '#1a0a0a', glow: '#ff6b35' },
+      storm: { sky: ['#0b0e1f', '#131836', '#1e254f', '#2c356b'], m1: '#20264a', m2: '#151a36', ground: '#1a1f3b', hill: '#252c52', tree: '#11152b', glow: '#c084fc' },
+      void: { sky: ['#090412', '#140826', '#220c3d', '#341259'], m1: '#210c3b', m2: '#150726', ground: '#180929', hill: '#260f42', tree: '#0e041a', glow: '#f472b6' }
+    };
+    const p = palettes[biome] || palettes.menu;
+
+    // 1. Stepped Pixel Sky Gradient (no black cutoffs!)
+    const bandH = Math.ceil(H * 0.65 / p.sky.length);
+    p.sky.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, i * bandH, W, bandH + 2);
+    });
+
+    // 2. Twinkling Stars & Crescent Moon
+    for (let i = 0; i < 48; i++) {
+      const sx = (i * 71 + 13) % W;
+      const sy = (i * 37 + 7) % Math.round(H * 0.56);
+      const twinkle = Math.sin(phase * 2.5 + i) > 0.3;
+      ctx.fillStyle = i % 5 === 0 ? '#ffd866' : (twinkle ? '#ffffff' : '#9b8ec9');
+      ctx.fillRect(sx, sy, i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 2 : 1);
+    }
+    // Smooth Pixel Crescent Moon
+    const mx = W - 66;
+    const my = 32;
+    for (let dy = -9; dy <= 9; dy++) {
+      for (let dx = -9; dx <= 9; dx++) {
+        if (dx * dx + dy * dy <= 81 && (dx - 4) * (dx - 4) + (dy + 2) * (dy + 2) > 56) {
+          ctx.fillStyle = '#fff5cc';
+          ctx.fillRect(mx + dx, my + dy, 1, 1);
+        }
+      }
+    }
+
+    // 3. Five-Element Aurora Ribbon (Menu & Void/Storm)
+    if (biome === 'menu' || biome === 'storm' || biome === 'void') {
+      const aurCols = ['#7ee8fa', '#3b82f6', '#ff6b35', '#52d681', '#c084fc'];
+      for (let x = 0; x < W; x += 4) {
+        const wave = Math.sin(x * 0.02 + phase * 0.9) * 10 + Math.cos(x * 0.01 - phase * 0.5) * 6;
+        const c = aurCols[Math.floor((x / 40 + phase * 0.5) % aurCols.length)];
+        ctx.fillStyle = c;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(x, Math.round(52 + wave), 4, 6);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 4. Distant Jagged Mountain Peaks
+    ctx.fillStyle = p.m1;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const peaks1 = [[0, 165], [55, 118], [115, 152], [180, 96], [245, 144], [315, 102], [385, 146], [440, 112], [480, 150]];
+    for (const [px, py] of peaks1) ctx.lineTo(px, py);
+    ctx.lineTo(W, H);
+    ctx.fill();
+
+    // 5. Royal Citadel Silhouette on Central Peak
+    const cx = 212;
+    const cy = 94;
+    ctx.fillStyle = p.m2;
+    ctx.fillRect(cx, cy, 56, 52);
+    ctx.fillRect(cx - 10, cy + 16, 12, 36);
+    ctx.fillRect(cx + 54, cy + 16, 12, 36);
+    ctx.fillRect(cx + 22, cy - 18, 12, 22);
+    ctx.fillRect(cx + 6, cy - 8, 8, 12);
+    ctx.fillRect(cx + 42, cy - 8, 8, 12);
+    // Warm lit castle windows
+    ctx.fillStyle = p.glow;
+    ctx.fillRect(cx + 26, cy - 10, 4, 6);
+    ctx.fillRect(cx + 12, cy + 10, 4, 6);
+    ctx.fillRect(cx + 40, cy + 10, 4, 6);
+    ctx.fillRect(cx + 24, cy + 20, 8, 12);
+
+    // 6. Mid-ground Rolling Hills + Full-Bottom Fantasy Meadow (extends all the way to y = H!)
+    ctx.fillStyle = p.hill;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 16) {
+      const hy = 178 + Math.sin(x * 0.025) * 14 + Math.cos(x * 0.05) * 5;
+      ctx.lineTo(x, Math.round(hy));
+    }
+    ctx.lineTo(W, H);
+    ctx.fill();
+
+    ctx.fillStyle = p.ground;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 16) {
+      const gy = 212 + Math.cos(x * 0.03) * 10;
+      ctx.lineTo(x, Math.round(gy));
+    }
+    ctx.lineTo(W, H);
+    ctx.fill();
+
+    // 7. Foreground Pixel Pine Silhouettes along bottom hills (connected tiers)
+    ctx.fillStyle = p.tree;
+    for (let tx = 10; tx < W; tx += 26) {
+      const baseY = 232 + ((tx * 7) % 16);
+      ctx.fillRect(tx - 2, baseY - 2, 4, H - baseY + 2);
+      ctx.fillRect(tx - 8, baseY - 8, 16, 7);
+      ctx.fillRect(tx - 6, baseY - 15, 12, 8);
+      ctx.fillRect(tx - 4, baseY - 21, 8, 7);
+      ctx.fillRect(tx - 2, baseY - 26, 4, 6);
+    }
+
+    // 8. Drifting Elemental Wisps
+    const orbCols = ['#7ee8fa', '#3b82f6', '#ff6b35', '#52d681', '#c084fc'];
+    for (let i = 0; i < 20; i++) {
+      const px = (i * 37 + phase * 14) % W;
+      const py = (H - 12) - ((phase * 11 + i * 23) % (H - 30));
+      ctx.fillStyle = biome === 'menu' ? orbCols[i % orbCols.length] : p.glow;
+      ctx.fillRect(Math.round(px), Math.round(py), 2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+    }
+  }
+
   startMenuBgAnimation() {
-    const canvas = document.getElementById('menu-bg-canvas');
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
+    const menuCanvas = document.getElementById('menu-bg-canvas');
+    const menuCtx = menuCanvas.getContext('2d');
+    menuCtx.imageSmoothingEnabled = false;
+
+    const gameBgCanvas = document.getElementById('game-bg-canvas');
+    const gameBgCtx = gameBgCanvas ? gameBgCanvas.getContext('2d') : null;
+    if (gameBgCtx) gameBgCtx.imageSmoothingEnabled = false;
+
     const drawFrame = () => {
+      this.menuAnimPhase += 0.025;
       if (this.screens.menu.classList.contains('active')) {
-        this.menuAnimPhase += 0.02;
-        ctx.fillStyle = '#120c21';
-        ctx.fillRect(0, 0, 320, 180);
-
-        // Starry pixel sky
-        for (let i = 0; i < 36; i++) {
-          const sx = (i * 53 + Math.floor(this.menuAnimPhase * 4)) % 320;
-          const sy = (i * 31) % 105;
-          ctx.fillStyle = i % 3 === 0 ? '#ffd866' : '#8b7ec7';
-          ctx.fillRect(sx, sy, 2, 2);
-        }
-
-        // Distant pixel mountains & citadel silhouette
-        ctx.fillStyle = '#1d1536';
-        ctx.beginPath();
-        ctx.moveTo(0, 140);
-        ctx.lineTo(55, 85);
-        ctx.lineTo(120, 125);
-        ctx.lineTo(185, 72);
-        ctx.lineTo(250, 120);
-        ctx.lineTo(320, 88);
-        ctx.lineTo(320, 180);
-        ctx.lineTo(0, 180);
-        ctx.fill();
-
-        ctx.fillStyle = '#0d0817';
-        ctx.fillRect(0, 138, 320, 42);
-
-        // Floating elemental sparks
-        const cols = ['#7ee8fa', '#3b82f6', '#ff6b35', '#52d681', '#c084fc'];
-        for (let i = 0; i < 15; i++) {
-          const px = (i * 29 + this.menuAnimPhase * 18) % 320;
-          const py = 130 - ((this.menuAnimPhase * 14 + i * 19) % 100);
-          ctx.fillStyle = cols[i % cols.length];
-          ctx.fillRect(Math.round(px), Math.round(py), 3, 3);
-        }
+        this.drawPixelLandscapeWallpaper(menuCtx, menuCanvas.width, menuCanvas.height, this.menuAnimPhase, 'menu');
+      } else if (this.screens.game.classList.contains('active') && gameBgCtx) {
+        this.drawPixelLandscapeWallpaper(
+          gameBgCtx,
+          gameBgCanvas.width,
+          gameBgCanvas.height,
+          this.menuAnimPhase,
+          this.game.currentBiome || 'forest'
+        );
       }
       requestAnimationFrame(drawFrame);
     };
@@ -434,12 +537,14 @@ window.EF.UIManager = class UIManager {
       keySpan.textContent = el.key;
 
       const orbCanvas = document.createElement('canvas');
-      orbCanvas.width = 16;
-      orbCanvas.height = 16;
+      orbCanvas.width = 24;
+      orbCanvas.height = 24;
+      orbCanvas.style.width = '18px';
+      orbCanvas.style.height = '18px';
       const octx = orbCanvas.getContext('2d');
       octx.imageSmoothingEnabled = false;
       const orbSpr = this.game.assets.getSprite(`orb_${el.id}`);
-      if (orbSpr) octx.drawImage(orbSpr, 0, 0, 16, 16);
+      if (orbSpr) octx.drawImage(orbSpr, 0, 0, 24, 24);
 
       const labelSpan = document.createElement('span');
       labelSpan.textContent = el.short;
@@ -464,12 +569,12 @@ window.EF.UIManager = class UIManager {
       btn.title = `${cfg.tiers[0].name} (${cfg.role}) — ${cfg.tiers[0].ability}`;
 
       const icon = document.createElement('canvas');
-      icon.width = 32;
-      icon.height = 32;
+      icon.width = 48;
+      icon.height = 48;
       const ictx = icon.getContext('2d');
       ictx.imageSmoothingEnabled = false;
       const spr = this.game.assets.getSprite(`troop_${cfg.id}_lv1_f0`);
-      if (spr) ictx.drawImage(spr, 0, 0, 32, 32);
+      if (spr) ictx.drawImage(spr, 0, 0, 48, 48);
 
       const info = document.createElement('div');
       info.className = 'shop-troop-info';
@@ -506,15 +611,15 @@ window.EF.UIManager = class UIManager {
 
     const c1 = document.getElementById('canvas-current-orb').getContext('2d');
     c1.imageSmoothingEnabled = false;
-    c1.clearRect(0, 0, 32, 32);
+    c1.clearRect(0, 0, 24, 24);
     const s1 = this.game.assets.getSprite(`orb_${l.currentElement}`);
-    if (s1) c1.drawImage(s1, 0, 0, 32, 32);
+    if (s1) c1.drawImage(s1, 0, 0, 24, 24);
 
     const c2 = document.getElementById('canvas-next-orb').getContext('2d');
     c2.imageSmoothingEnabled = false;
-    c2.clearRect(0, 0, 16, 16);
+    c2.clearRect(0, 0, 24, 24);
     const s2 = this.game.assets.getSprite(`orb_${l.nextElement}`);
-    if (s2) c2.drawImage(s2, 0, 0, 16, 16);
+    if (s2) c2.drawImage(s2, 0, 0, 24, 24);
   }
 
   updateHUD() {
@@ -550,6 +655,13 @@ window.EF.UIManager = class UIManager {
     }
     const panel = document.getElementById('troop-inspector');
     panel.classList.remove('hidden');
+    if (troop.x > 380 && troop.y > 210) {
+      panel.style.left = '10px';
+      panel.style.right = 'auto';
+    } else {
+      panel.style.right = '10px';
+      panel.style.left = 'auto';
+    }
 
     const cfg = troop.getConfig();
     const tier = troop.getTierInfo();
@@ -557,9 +669,9 @@ window.EF.UIManager = class UIManager {
 
     const pCtx = document.getElementById('inspector-portrait').getContext('2d');
     pCtx.imageSmoothingEnabled = false;
-    pCtx.clearRect(0, 0, 32, 32);
+    pCtx.clearRect(0, 0, 48, 48);
     const spr = this.game.assets.getSprite(`troop_${troop.typeId}_lv${troop.level}_f0`);
-    if (spr) pCtx.drawImage(spr, 0, 0, 32, 32);
+    if (spr) pCtx.drawImage(spr, 0, 0, 48, 48);
 
     document.getElementById('inspector-name').textContent = `${tier.name} (Lv.${troop.level})`;
     document.getElementById('inspector-element').textContent = `${cfg.element.toUpperCase()} • ${cfg.role}`;
@@ -772,12 +884,12 @@ window.EF.UIManager = class UIManager {
         const head = document.createElement('div');
         head.className = 'encyc-card-head';
         const oc = document.createElement('canvas');
-        oc.width = 16;
-        oc.height = 16;
+        oc.width = 24;
+        oc.height = 24;
         const octx = oc.getContext('2d');
         octx.imageSmoothingEnabled = false;
         const orbSpr = this.game.assets.getSprite(`orb_${el.id}`);
-        if (orbSpr) octx.drawImage(orbSpr, 0, 0, 16, 16);
+        if (orbSpr) octx.drawImage(orbSpr, 0, 0, 24, 24);
         const h4 = document.createElement('h4');
         h4.textContent = `${el.name} [${el.key}]`;
         head.appendChild(oc);
@@ -805,12 +917,12 @@ window.EF.UIManager = class UIManager {
         const card = document.createElement('div');
         card.className = 'encyc-card';
         const c = document.createElement('canvas');
-        c.width = 32;
-        c.height = 32;
+        c.width = 48;
+        c.height = 48;
         const ctx = c.getContext('2d');
         ctx.imageSmoothingEnabled = false;
         const spr = this.game.assets.getSprite(`troop_${tr.id}_lv1_f0`);
-        if (spr) ctx.drawImage(spr, 0, 0, 32, 32);
+        if (spr) ctx.drawImage(spr, 0, 0, 48, 48);
 
         const head = document.createElement('div');
         head.className = 'encyc-card-head';

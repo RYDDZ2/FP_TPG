@@ -17,12 +17,14 @@ window.EF.InputManager = class InputManager {
 
   toCanvasCoords(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return { x: 320, y: 180 };
-    const x = ((clientX - rect.left) / rect.width) * this.canvas.width;
-    const y = ((clientY - rect.top) / rect.height) * this.canvas.height;
+    const worldW = window.EF.CONFIG.WORLD_WIDTH || 640;
+    const worldH = window.EF.CONFIG.WORLD_HEIGHT || 360;
+    if (rect.width === 0 || rect.height === 0) return { x: worldW / 2, y: worldH / 2 };
+    const x = ((clientX - rect.left) / rect.width) * worldW;
+    const y = ((clientY - rect.top) / rect.height) * worldH;
     return {
-      x: Math.max(0, Math.min(this.canvas.width, x)),
-      y: Math.max(0, Math.min(this.canvas.height, y))
+      x: Math.max(0, Math.min(worldW, x)),
+      y: Math.max(0, Math.min(worldH, y))
     };
   }
 
