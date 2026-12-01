@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Elemental Frontier — 2D Fantasy Pixel Art Hybrid TD × Zuma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/menu.css" />
+  <link rel="stylesheet" href="css/game-ui.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-bg-canvas-wrap">
+        <canvas id="menu-bg-canvas" width="320" height="180"></canvas>
+      </div>
+      <div class="menu-container pixel-panel-dark">
+        <div class="game-logo">
+          <div class="logo-emblem" id="logo-emblem"></div>
+          <p class="logo-subtitle">AETHERIA CHRONICLES • HYBRID TD × ZUMA × RPG</p>
+          <h1 class="logo-title">ELEMENTAL<br /><span>FRONTIER</span></h1>
+        </div>
+
+        <div class="menu-status-bar">
+          <span id="menu-commander-rank">Commander Lv.1</span>
+          <span id="menu-stars-total">★ 0 / 45</span>
+          <span id="menu-endless-best">Endless Best: W0</span>
+        </div>
+
+        <nav class="menu-nav">
+          <button id="btn-menu-continue" class="pixel-btn pixel-btn-gold hidden">CONTINUE CAMPAIGN</button>
+          <button id="btn-menu-play" class="pixel-btn pixel-btn-primary">CAMPAIGN MODE</button>
+          <div class="menu-row-2">
+            <button id="btn-menu-endless" class="pixel-btn pixel-btn-purple">ENDLESS MODE</button>
+            <button id="btn-menu-challenge" class="pixel-btn pixel-btn-red">CHALLENGES</button>
+          </div>
+          <div class="menu-row-2">
+            <button id="btn-menu-prologue" class="pixel-btn">PROLOGUE &amp; LORE</button>
+            <button id="btn-menu-encyclopedia" class="pixel-btn">ENCYCLOPEDIA</button>
+          </div>
+          <div class="menu-row-2">
+            <button id="btn-menu-achievements" class="pixel-btn">ACHIEVEMENTS</button>
+            <button id="btn-menu-settings" class="pixel-btn">SETTINGS</button>
+          </div>
+          <button id="btn-menu-credits" class="pixel-btn pixel-btn-sm">CREDITS &amp; CONTROLS</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER & STAGE SELECT ==================== -->
+    <section id="screen-chapters" class="screen">
+      <div class="subscreen-header pixel-panel">
+        <button id="btn-chapters-back" class="pixel-btn pixel-btn-sm">◄ BACK</button>
+        <div class="subscreen-title">
+          <h2>WORLD MAP OF AETHERIA</h2>
+          <p>Select a Chapter &amp; Stage to defend the Elemental Cores</p>
+        </div>
+        <div class="header-badges">
+          <span id="chapters-stars-badge" class="pixel-badge badge-gold">★ 0 / 45</span>
+          <span id="chapters-essence-badge" class="pixel-badge badge-purple">Essence: 0</span>
+        </div>
+      </div>
+
+      <div class="chapters-layout">
+        <div id="chapter-list" class="chapter-list"></div>
+        <div id="stage-detail-panel" class="stage-detail-panel pixel-panel">
+          <div id="stage-list-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHALLENGE MODE SELECT ==================== -->
+    <section id="screen-challenges" class="screen">
+      <div class="subscreen-header pixel-panel">
+        <button id="btn-challenges-back" class="pixel-btn pixel-btn-sm">◄ BACK</button>
+        <div class="subscreen-title">
+          <h2>KILLER TRIALS — CHALLENGE MODE</h2>
+          <p>Prove your mastery under extreme tactical constraints</p>
+        </div>
+        <div class="header-badges">
+          <span id="challenges-cleared-badge" class="pixel-badge badge-red">Cleared: 0 / 5</span>
+        </div>
+      </div>
+      <div id="challenge-grid" class="challenge-grid"></div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <header class="game-hud-top pixel-panel">
+        <div class="hud-group">
+          <div class="hud-stat hp-stat" title="Kingdom HP">
+            <span class="hud-icon icon-heart"></span>
+            <span class="hud-label">HP</span>
+            <span id="hud-hp" class="hud-value">20/20</span>
+          </div>
+          <div class="hud-stat gold-stat" title="Gold">
+            <span class="hud-icon icon-gold"></span>
+            <span class="hud-label">GOLD</span>
+            <span id="hud-gold" class="hud-value">150</span>
+          </div>
+          <div class="hud-stat score-stat" title="Score">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-stage-name" class="hud-stage-name">1-1: Whispering Woods</div>
+          <div class="hud-wave-row">
+            <span id="hud-wave">WAVE 1 / 4</span>
+            <span class="hud-sep">•</span>
+            <span id="hud-enemies">ENEMIES: 0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-controls">
+          <button id="btn-call-wave" class="pixel-btn pixel-btn-sm pixel-btn-gold hidden" title="Start next wave early (+Gold)">NEXT WAVE</button>
+          <button id="btn-speed" class="pixel-btn pixel-btn-sm" title="Toggle Game Speed (Space/Tab)">1× SPD</button>
+          <button id="btn-mute" class="pixel-btn pixel-btn-sm" title="Toggle Audio">SFX ON</button>
+          <button id="btn-help-ingame" class="pixel-btn pixel-btn-sm" title="Reaction Guide">GUIDE</button>
+          <button id="btn-pause" class="pixel-btn pixel-btn-sm pixel-btn-red" title="Pause (Esc)">PAUSE</button>
+        </div>
+      </header>
+
+      <!-- Boss HP Bar (shown during Boss fights) -->
+      <div id="boss-hud" class="boss-hud pixel-panel hidden">
+        <div class="boss-hud-top">
+          <span id="boss-name-label" class="boss-name">MALEKITH, THE VOID SOVEREIGN</span>
+          <span id="boss-phase-label" class="boss-phase">PHASE 1</span>
+        </div>
+        <div class="boss-bar-outer">
+          <div id="boss-hp-fill" class="boss-bar-fill"></div>
+          <span id="boss-hp-text" class="boss-hp-text">2000 / 2000</span>
+        </div>
+        <div id="boss-ability-callout" class="boss-ability-callout"></div>
+      </div>
+
+      <!-- Main Battlefield Canvas Container -->
+      <main class="battlefield-stage">
+        <div class="canvas-wrapper" id="canvas-wrapper">
+          <canvas id="game-canvas" width="640" height="360"></canvas>
+
+          <!-- Contextual Selected Troop Inspector Overlay -->
+          <div id="troop-inspector" class="troop-inspector pixel-panel hidden">
+            <div class="inspector-header">
+              <canvas id="inspector-portrait" width="32" height="32"></canvas>
+              <div>
+                <div id="inspector-name" class="inspector-name">Archer Lv.1</div>
+                <div id="inspector-element" class="inspector-element">Neutral • Ranged DPS</div>
+              </div>
+              <button id="btn-inspector-close" class="pixel-btn pixel-btn-xs">✕</button>
+            </div>
+            <div id="inspector-stats" class="inspector-stats"></div>
+            <div id="inspector-ability" class="inspector-ability"></div>
+            <div class="inspector-actions">
+              <button id="btn-troop-merge" class="pixel-btn pixel-btn-sm pixel-btn-gold">MERGE</button>
+              <button id="btn-troop-sell" class="pixel-btn pixel-btn-sm pixel-btn-red">SELL (+0g)</button>
+            </div>
+            <div id="inspector-merge-hint" class="inspector-merge-hint hidden">Click a highlighted matching troop to merge!</div>
+          </div>
+
+          <!-- Interactive Tutorial Overlay -->
+          <div id="tutorial-banner" class="tutorial-banner pixel-panel-dark hidden">
+            <div class="tutorial-header">
+              <span id="tutorial-step-badge" class="pixel-badge badge-gold">TUTORIAL 1/5</span>
+              <button id="btn-tutorial-skip" class="pixel-btn pixel-btn-xs">SKIP TUTORIAL</button>
+            </div>
+            <h4 id="tutorial-title">Aim &amp; Fire the Primal Launcher</h4>
+            <p id="tutorial-desc">Move your mouse over the battlefield and Left-Click to fire elemental orbs at incoming enemies.</p>
+            <div class="tutorial-footer">
+              <span id="tutorial-progress" class="tutorial-progress">Progress: 0 / 3 shots</span>
+              <button id="btn-tutorial-next" class="pixel-btn pixel-btn-xs pixel-btn-primary hidden">NEXT ►</button>
+            </div>
+          </div>
+
+          <!-- Visual Novel Dialogue Overlay -->
+          <div id="vn-overlay" class="vn-overlay hidden">
+            <div id="vn-scene-art" class="vn-scene-art hidden">
+              <canvas id="vn-scene-canvas" width="320" height="140"></canvas>
+            </div>
+            <div class="vn-dialogue-box pixel-panel-dark">
+              <div class="vn-portrait-frame pixel-panel">
+                <canvas id="vn-portrait-canvas" width="48" height="48"></canvas>
+              </div>
+              <div class="vn-content">
+                <div class="vn-speaker-row">
+                  <span id="vn-speaker-name" class="vn-speaker-name">COMMANDER</span>
+                  <span id="vn-speaker-role" class="vn-speaker-role">Primal Wielder</span>
+                </div>
+                <p id="vn-text" class="vn-text"></p>
+                <div class="vn-controls">
+                  <button id="btn-vn-skip" class="pixel-btn pixel-btn-xs">SKIP</button>
+                  <button id="btn-vn-next" class="pixel-btn pixel-btn-xs pixel-btn-gold">NEXT ▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Tactical HUD -->
+      <footer class="game-hud-bottom pixel-panel">
+        <!-- Elemental Selector + Zuma Queue -->
+        <div class="hud-section launcher-panel">
+          <div class="section-mini-title">PRIMAL LAUNCHER <span class="key-hint">[1-6 / RMB Swap]</span></div>
+          <div class="launcher-controls-row">
+            <div class="orb-queue-box" title="Current &amp; Next Queued Orb (Right-Click or Q to swap)">
+              <div class="orb-slot current-orb">
+                <canvas id="canvas-current-orb" width="24" height="24"></canvas>
+                <span>NOW</span>
+              </div>
+              <div class="orb-arrow">◄</div>
+              <div class="orb-slot next-orb" id="btn-swap-orb" title="Swap Next Orb (Q or Right-Click)">
+                <canvas id="canvas-next-orb" width="20" height="20"></canvas>
+                <span>NEXT</span>
+              </div>
+            </div>
+            <div id="element-selector" class="element-selector"></div>
+          </div>
+        </div>
+
+        <!-- Troop Shop -->
+        <div class="hud-section troop-shop-panel">
+          <div class="section-mini-title">SUMMON TROOPS <span class="key-hint">[Click Slot to Deploy]</span></div>
+          <div id="troop-shop" class="troop-shop"></div>
+        </div>
+
+        <!-- Launcher Upgrades & Primal Nova Skill -->
+        <div class="hud-section tactical-actions-panel">
+          <button id="btn-launcher-upgrades" class="pixel-btn pixel-btn-gold tactical-btn">
+            <span>FORGE</span>
+            <small>Upgrades</small>
+          </button>
+          <button id="btn-primal-skill" class="pixel-btn pixel-btn-purple tactical-btn" title="Primal Nova AoE Burst (Hotkey: F)">
+            <span>NOVA [F]</span>
+            <small id="skill-cooldown-label">READY</small>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <!-- Launcher Upgrade Modal -->
+      <div id="modal-upgrades" class="modal-box pixel-panel-dark hidden">
+        <div class="modal-header">
+          <h3>PRIMAL LAUNCHER FORGE</h3>
+          <div class="modal-gold-badge">GOLD: <span id="upgrade-modal-gold">0</span></div>
+          <button class="pixel-btn pixel-btn-xs modal-close-btn">✕</button>
+        </div>
+        <p class="modal-sub">Enhance the ancient Primal Launcher using Gold earned in battle.</p>
+        <div id="launcher-upgrade-list" class="upgrade-list"></div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal-box pixel-panel-dark modal-sm hidden">
+        <div class="modal-header">
+          <h3>BATTLE PAUSED</h3>
+        </div>
+        <div class="modal-btn-stack">
+          <button id="btn-resume-game" class="pixel-btn pixel-btn-primary">RESUME BATTLE</button>
+          <button id="btn-restart-stage" class="pixel-btn pixel-btn-gold">RESTART STAGE</button>
+          <button id="btn-pause-encyclopedia" class="pixel-btn">ELEMENTAL GUIDE</button>
+          <button id="btn-pause-settings" class="pixel-btn">SETTINGS</button>
+          <button id="btn-quit-to-menu" class="pixel-btn pixel-btn-red">RETREAT TO MAP</button>
+        </div>
+      </div>
+
+      <!-- Victory Modal -->
+      <div id="modal-victory" class="modal-box pixel-panel-dark hidden">
+        <div class="modal-header">
+          <h3 id="victory-title">VICTORY!</h3>
+        </div>
+        <div id="victory-stars" class="victory-stars">★★★</div>
+        <div id="victory-stats" class="result-stats-grid"></div>
+        <div id="victory-rewards" class="victory-rewards"></div>
+        <div class="share-card-box">
+          <textarea id="share-build-text" readonly rows="3"></textarea>
+          <button id="btn-copy-share" class="pixel-btn pixel-btn-sm pixel-btn-purple">COPY SHARE REPORT</button>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-victory-replay" class="pixel-btn">REPLAY</button>
+          <button id="btn-victory-next" class="pixel-btn pixel-btn-gold">NEXT STAGE ►</button>
+          <button id="btn-victory-map" class="pixel-btn pixel-btn-primary">WORLD MAP</button>
+        </div>
+      </div>
+
+      <!-- Defeat Modal -->
+      <div id="modal-defeat" class="modal-box pixel-panel-dark modal-sm hidden">
+        <div class="modal-header">
+          <h3 class="text-danger">KINGDOM BREACHED</h3>
+        </div>
+        <p id="defeat-tip" class="modal-sub">Tip: Combine Ice + Water to Freeze enemy chains, or merge matching troops to Lv.2+!</p>
+        <div id="defeat-stats" class="result-stats-grid"></div>
+        <div class="modal-btn-row">
+          <button id="btn-defeat-retry" class="pixel-btn pixel-btn-gold">TRY AGAIN</button>
+          <button id="btn-defeat-map" class="pixel-btn">WORLD MAP</button>
+        </div>
+      </div>
+
+      <!-- Encyclopedia Modal -->
+      <div id="modal-encyclopedia" class="modal-box pixel-panel-dark modal-lg hidden">
+        <div class="modal-header">
+          <h3>AETHERIA ENCYCLOPEDIA</h3>
+          <button class="pixel-btn pixel-btn-xs modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="encyclopedia-tabs">
+          <button class="pixel-btn pixel-btn-xs active" data-tab="elements">ELEMENTS &amp; REACTIONS</button>
+          <button class="pixel-btn pixel-btn-xs" data-tab="troops">TROOPS</button>
+          <button class="pixel-btn pixel-btn-xs" data-tab="enemies">ENEMIES &amp; BOSSES</button>
+          <button class="pixel-btn pixel-btn-xs" data-tab="lore">LORE</button>
+        </div>
+        <div id="encyclopedia-body" class="encyclopedia-body"></div>
+      </div>
+
+      <!-- Achievements Modal -->
+      <div id="modal-achievements" class="modal-box pixel-panel-dark modal-lg hidden">
+        <div class="modal-header">
+          <h3>COMMANDER ACHIEVEMENTS</h3>
+          <span id="achievement-count-badge" class="pixel-badge badge-gold">0 / 0</span>
+          <button class="pixel-btn pixel-btn-xs modal-close-btn">✕</button>
+        </div>
+        <div class="modal-tabs" id="achievement-tabs">
+          <button class="pixel-btn pixel-btn-xs active" data-filter="all">ALL</button>
+          <button class="pixel-btn pixel-btn-xs" data-filter="achiever">ACHIEVER</button>
+          <button class="pixel-btn pixel-btn-xs" data-filter="explorer">EXPLORER</button>
+          <button class="pixel-btn pixel-btn-xs" data-filter="socializer">SOCIALIZER</button>
+          <button class="pixel-btn pixel-btn-xs" data-filter="killer">KILLER</button>
+        </div>
+        <div id="achievements-body" class="achievements-body"></div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-box pixel-panel-dark modal-sm hidden">
+        <div class="modal-header">
+          <h3>SETTINGS</h3>
+          <button class="pixel-btn pixel-btn-xs modal-close-btn">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Music Volume</span>
+            <input id="setting-bgm" type="range" min="0" max="100" value="45" />
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <input id="setting-sfx" type="range" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row">
+            <span>Screen Shake</span>
+            <input id="setting-shake" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Damage Numbers</span>
+            <input id="setting-dmg-nums" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Show Tutorial Hints</span>
+            <input id="setting-tutorial" type="checkbox" checked />
+          </label>
+          <div class="setting-actions">
+            <button id="btn-export-save" class="pixel-btn pixel-btn-sm">EXPORT SAVE</button>
+            <button id="btn-reset-save" class="pixel-btn pixel-btn-sm pixel-btn-red">RESET PROGRESS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits & Controls Modal -->
+      <div id="modal-credits" class="modal-box pixel-panel-dark hidden">
+        <div class="modal-header">
+          <h3>CREDITS &amp; CONTROLS</h3>
+          <button class="pixel-btn pixel-btn-xs modal-close-btn">✕</button>
+        </div>
+        <div class="credits-content">
+          <h4>Controls</h4>
+          <ul class="controls-list">
+            <li><strong>Mouse Move + Left Click:</strong> Aim &amp; Fire Primal Launcher</li>
+            <li><strong>Keys 1 - 6:</strong> Select Element (1:Neutral, 2:Ice, 3:Water, 4:Fire, 5:Wind, 6:Lightning)</li>
+            <li><strong>Right-Click or Q:</strong> Swap Current &amp; Next Queued Orb</li>
+            <li><strong>Click Troop Shop -&gt; Click Slot:</strong> Deploy Troop</li>
+            <li><strong>Click Placed Troop:</strong> Inspect, Merge with matching Troop, or Sell</li>
+            <li><strong>F Key:</strong> Trigger Primal Nova Ultimate Skill</li>
+            <li><strong>Space / Tab:</strong> Toggle 1× / 2× Game Speed</li>
+            <li><strong>Esc:</strong> Pause / Cancel Placement</li>
+          </ul>
+          <h4>About Elemental Frontier</h4>
+          <p>A 2D 16-bit Pixel Art Hybrid Tower Defense × Zuma × Fantasy RPG crafted with HTML5 Canvas, CSS3, and Vanilla ES6+ JavaScript.</p>
+          <p>All pixel sprites, biome tilesets, and chiptune audio are rendered procedurally with spritesheet extensibility in <code>/assets/</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Area -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts in dependency order (compatible with both file:// and http://) -->
+  <script defer src="js/gameConfig.js"></script>
+  <script defer src="js/saveManager.js"></script>
+  <script defer src="js/audioManager.js"></script>
+  <script defer src="js/assetManager.js"></script>
+  <script defer src="js/inputManager.js"></script>
+  <script defer src="js/pathManager.js"></script>
+  <script defer src="js/elementalSystem.js"></script>
+  <script defer src="js/reactionManager.js"></script>
+  <script defer src="js/projectile.js"></script>
+  <script defer src="js/launcher.js"></script>
+  <script defer src="js/enemy.js"></script>
+  <script defer src="js/enemyManager.js"></script>
+  <script defer src="js/bossManager.js"></script>
+  <script defer src="js/troop.js"></script>
+  <script defer src="js/troopManager.js"></script>
+  <script defer src="js/economyManager.js"></script>
+  <script defer src="js/upgradeManager.js"></script>
+  <script defer src="js/waveManager.js"></script>
+  <script defer src="js/stageManager.js"></script>
+  <script defer src="js/achievementManager.js"></script>
+  <script defer src="js/storyManager.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/uiManager.js"></script>
+  <script defer src="js/gameLoop.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
