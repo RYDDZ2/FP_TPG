@@ -94,12 +94,12 @@
       <header class="game-hud-top pixel-panel">
         <div class="hud-group">
           <div class="hud-stat hp-stat" title="Kingdom HP">
-            <span class="hud-icon icon-heart"></span>
+            <canvas id="hud-icon-heart" width="16" height="16"></canvas>
             <span class="hud-label">HP</span>
             <span id="hud-hp" class="hud-value">20/20</span>
           </div>
           <div class="hud-stat gold-stat" title="Gold">
-            <span class="hud-icon icon-gold"></span>
+            <canvas id="hud-icon-gold" width="16" height="16"></canvas>
             <span class="hud-label">GOLD</span>
             <span id="hud-gold" class="hud-value">150</span>
           </div>
@@ -185,7 +185,7 @@
             </div>
             <div class="vn-dialogue-box pixel-panel-dark">
               <div class="vn-portrait-frame pixel-panel">
-                <canvas id="vn-portrait-canvas" width="48" height="48"></canvas>
+                <canvas id="vn-portrait-canvas" width="64" height="64"></canvas>
               </div>
               <div class="vn-content">
                 <div class="vn-speaker-row">
@@ -211,12 +211,12 @@
           <div class="launcher-controls-row">
             <div class="orb-queue-box" title="Current &amp; Next Queued Orb (Right-Click or Q to swap)">
               <div class="orb-slot current-orb">
-                <canvas id="canvas-current-orb" width="24" height="24"></canvas>
+                <canvas id="canvas-current-orb" width="32" height="32"></canvas>
                 <span>NOW</span>
               </div>
               <div class="orb-arrow">◄</div>
               <div class="orb-slot next-orb" id="btn-swap-orb" title="Swap Next Orb (Q or Right-Click)">
-                <canvas id="canvas-next-orb" width="20" height="20"></canvas>
+                <canvas id="canvas-next-orb" width="16" height="16"></canvas>
                 <span>NEXT</span>
               </div>
             </div>

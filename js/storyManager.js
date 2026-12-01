@@ -69,13 +69,13 @@ window.EF.StoryManager = class StoryManager {
     this.typeTimer = 0;
     this.elText.textContent = '';
 
-    // Draw pixel portrait
+    // Draw 64x64 pixel portrait 1:1
     const pCtx = this.elPortraitCanvas.getContext('2d');
     pCtx.imageSmoothingEnabled = false;
-    pCtx.clearRect(0, 0, 48, 48);
+    pCtx.clearRect(0, 0, 64, 64);
     const portrait = this.game.assets.getSprite(`portrait_${line.portrait || 'commander'}`);
     if (portrait) {
-      pCtx.drawImage(portrait, 0, 0, 48, 48);
+      pCtx.drawImage(portrait, 0, 0, 64, 64);
     }
 
     // Optional prologue pixel-art scene banner

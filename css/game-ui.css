@@ -160,16 +160,18 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
+  background: #07040c;
 }
 
 .canvas-wrapper {
   position: relative;
-  aspect-ratio: 16 / 9;
-  width: min(100%, calc((100vh - 185px) * 16 / 9));
-  max-height: 100%;
+  width: 640px;
+  height: 360px;
+  box-sizing: content-box;
   border: 3px solid #4e3f73;
   box-shadow: 0 0 0 2px #09060f, 0 8px 24px rgba(0, 0, 0, 0.7);
   background: #0d0a14;
+  flex-shrink: 0;
 }
 
 #game-canvas {
@@ -177,6 +179,9 @@
   height: 100%;
   display: block;
   cursor: crosshair;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 /* Selected Troop Inspector */
@@ -648,9 +653,6 @@
 }
 
 @media (max-width: 980px) {
-  .canvas-wrapper {
-    width: min(100%, calc((100vh - 230px) * 16 / 9));
-  }
   .shop-troop-btn {
     min-width: 96px;
     padding: 3px 5px;

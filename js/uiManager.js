@@ -33,10 +33,52 @@ window.EF.UIManager = class UIManager {
     };
 
     this.bindStaticUI();
+    this.drawHudIcons();
     this.buildElementSelector();
     this.buildTroopShop();
     this.drawMenuLogoEmblem();
     this.startMenuBgAnimation();
+    window.addEventListener('resize', () => this.updateCanvasIntegerScale());
+  }
+
+  updateCanvasIntegerScale() {
+    const stage = document.querySelector('.battlefield-stage');
+    const wrapper = document.getElementById('canvas-wrapper');
+    if (!stage || !wrapper) return;
+
+    const availW = Math.max(0, (stage.clientWidth || 0) - 8);
+    const availH = Math.max(0, (stage.clientHeight || 0) - 8);
+    if (!availW || !availH) return;
+
+    const baseW = window.EF.CONFIG.CANVAS_WIDTH;
+    const baseH = window.EF.CONFIG.CANVAS_HEIGHT;
+
+    let targetW;
+    let targetH;
+    if (availW >= baseW && availH >= baseH) {
+      const intScale = Math.max(1, Math.floor(Math.min(availW / baseW, availH / baseH)));
+      targetW = baseW * intScale;
+      targetH = baseH * intScale;
+    } else {
+      const fitScale = Math.min(availW / baseW, availH / baseH);
+      targetW = Math.max(160, Math.floor(baseW * fitScale));
+      targetH = Math.max(90, Math.floor(baseH * fitScale));
+    }
+
+    wrapper.style.width = `${targetW}px`;
+    wrapper.style.height = `${targetH}px`;
+  }
+
+  drawHudIcons() {
+    const hCtx = document.getElementById('hud-icon-heart').getContext('2d');
+    hCtx.imageSmoothingEnabled = false;
+    const heart = this.game.assets.getSprite('icon_heart');
+    if (heart) hCtx.drawImage(heart, 0, 0, 16, 16);
+
+    const gCtx = document.getElementById('hud-icon-gold').getContext('2d');
+    gCtx.imageSmoothingEnabled = false;
+    const gold = this.game.assets.getSprite('icon_gold');
+    if (gold) gCtx.drawImage(gold, 0, 0, 16, 16);
   }
 
   showScreen(name) {
@@ -49,6 +91,8 @@ window.EF.UIManager = class UIManager {
       this.renderChapterScreen();
     } else if (name === 'challenges') {
       this.renderChallengeScreen();
+    } else if (name === 'game') {
+      requestAnimationFrame(() => this.updateCanvasIntegerScale());
     }
   }
 
@@ -320,10 +364,10 @@ window.EF.UIManager = class UIManager {
     orbs.forEach((el, i) => {
       const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
       const spr = this.game.assets.getSprite(`orb_${el}`);
-      if (spr) ctx.drawImage(spr, Math.round(24 + Math.cos(ang) * 14 - 6), Math.round(24 + Math.sin(ang) * 14 - 6));
+      if (spr) ctx.drawImage(spr, Math.round(24 + Math.cos(ang) * 15 - 8), Math.round(24 + Math.sin(ang) * 15 - 8));
     });
     const center = this.game.assets.getSprite('orb_neutral');
-    if (center) ctx.drawImage(center, 18, 18);
+    if (center) ctx.drawImage(center, 16, 16);
     wrap.innerHTML = '';
     wrap.appendChild(c);
   }
@@ -384,11 +428,25 @@ window.EF.UIManager = class UIManager {
       btn.className = 'elem-btn';
       btn.dataset.element = el.id;
       btn.title = `${el.name} [${el.key}] — ${el.desc}`;
-      btn.innerHTML = `
-        <span class="elem-key">${el.key}</span>
-        <span class="elem-dot" style="background:${el.color}; box-shadow: 0 0 6px ${el.glow};"></span>
-        <span>${el.short}</span>
-      `;
+
+      const keySpan = document.createElement('span');
+      keySpan.className = 'elem-key';
+      keySpan.textContent = el.key;
+
+      const orbCanvas = document.createElement('canvas');
+      orbCanvas.width = 16;
+      orbCanvas.height = 16;
+      const octx = orbCanvas.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      const orbSpr = this.game.assets.getSprite(`orb_${el.id}`);
+      if (orbSpr) octx.drawImage(orbSpr, 0, 0, 16, 16);
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = el.short;
+
+      btn.appendChild(keySpan);
+      btn.appendChild(orbCanvas);
+      btn.appendChild(labelSpan);
       btn.addEventListener('click', () => {
         this.game.launcher.selectElement(el.id);
       });
@@ -406,12 +464,12 @@ window.EF.UIManager = class UIManager {
       btn.title = `${cfg.tiers[0].name} (${cfg.role}) — ${cfg.tiers[0].ability}`;
 
       const icon = document.createElement('canvas');
-      icon.width = 24;
-      icon.height = 24;
+      icon.width = 32;
+      icon.height = 32;
       const ictx = icon.getContext('2d');
       ictx.imageSmoothingEnabled = false;
       const spr = this.game.assets.getSprite(`troop_${cfg.id}_lv1_f0`);
-      if (spr) ictx.drawImage(spr, 0, 0, 24, 24);
+      if (spr) ictx.drawImage(spr, 0, 0, 32, 32);
 
       const info = document.createElement('div');
       info.className = 'shop-troop-info';
@@ -448,15 +506,15 @@ window.EF.UIManager = class UIManager {
 
     const c1 = document.getElementById('canvas-current-orb').getContext('2d');
     c1.imageSmoothingEnabled = false;
-    c1.clearRect(0, 0, 24, 24);
+    c1.clearRect(0, 0, 32, 32);
     const s1 = this.game.assets.getSprite(`orb_${l.currentElement}`);
-    if (s1) c1.drawImage(s1, 0, 0, 24, 24);
+    if (s1) c1.drawImage(s1, 0, 0, 32, 32);
 
     const c2 = document.getElementById('canvas-next-orb').getContext('2d');
     c2.imageSmoothingEnabled = false;
-    c2.clearRect(0, 0, 20, 20);
+    c2.clearRect(0, 0, 16, 16);
     const s2 = this.game.assets.getSprite(`orb_${l.nextElement}`);
-    if (s2) c2.drawImage(s2, 0, 0, 20, 20);
+    if (s2) c2.drawImage(s2, 0, 0, 16, 16);
   }
 
   updateHUD() {
@@ -540,7 +598,9 @@ window.EF.UIManager = class UIManager {
 
   showBossHud(boss, phase, callout) {
     const hud = document.getElementById('boss-hud');
+    const wasHidden = hud.classList.contains('hidden');
     hud.classList.remove('hidden');
+    if (wasHidden) this.updateCanvasIntegerScale();
     document.getElementById('boss-name-label').textContent = boss.name.toUpperCase();
     document.getElementById('boss-phase-label').textContent = `PHASE ${phase}`;
     const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
@@ -550,7 +610,10 @@ window.EF.UIManager = class UIManager {
   }
 
   hideBossHud() {
-    document.getElementById('boss-hud').classList.add('hidden');
+    const hud = document.getElementById('boss-hud');
+    const wasVisible = !hud.classList.contains('hidden');
+    hud.classList.add('hidden');
+    if (wasVisible) this.updateCanvasIntegerScale();
   }
 
   renderLauncherUpgrades() {
@@ -706,13 +769,23 @@ window.EF.UIManager = class UIManager {
       for (const el of Object.values(window.EF.CONFIG.ELEMENTS)) {
         const card = document.createElement('div');
         card.className = 'encyc-card';
-        card.innerHTML = `
-          <div class="encyc-card-head">
-            <span class="elem-dot" style="background:${el.color};"></span>
-            <h4>${el.name} [${el.key}]</h4>
-          </div>
-          <p>${el.desc}</p>
-        `;
+        const head = document.createElement('div');
+        head.className = 'encyc-card-head';
+        const oc = document.createElement('canvas');
+        oc.width = 16;
+        oc.height = 16;
+        const octx = oc.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        const orbSpr = this.game.assets.getSprite(`orb_${el.id}`);
+        if (orbSpr) octx.drawImage(orbSpr, 0, 0, 16, 16);
+        const h4 = document.createElement('h4');
+        h4.textContent = `${el.name} [${el.key}]`;
+        head.appendChild(oc);
+        head.appendChild(h4);
+        const p = document.createElement('p');
+        p.textContent = el.desc;
+        card.appendChild(head);
+        card.appendChild(p);
         body.appendChild(card);
       }
       for (const rx of Object.values(window.EF.CONFIG.REACTIONS)) {
@@ -757,13 +830,13 @@ window.EF.UIManager = class UIManager {
         const found = save.discoveredEnemies.includes(en.id) || en.isBoss;
         const card = document.createElement('div');
         card.className = `encyc-card ${found ? '' : 'undiscovered'}`;
+        const spr = this.game.assets.getSprite(en.isBoss ? `boss_${en.id}` : `enemy_${en.id}_f0`);
         const c = document.createElement('canvas');
-        c.width = 32;
-        c.height = 32;
+        c.width = spr ? spr.width : 32;
+        c.height = spr ? spr.height : 32;
         const ctx = c.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        const spr = this.game.assets.getSprite(en.isBoss ? `boss_${en.id}` : `enemy_${en.id}_f0`);
-        if (spr) ctx.drawImage(spr, 0, 0, 32, 32);
+        if (spr) ctx.drawImage(spr, 0, 0);
 
         const head = document.createElement('div');
         head.className = 'encyc-card-head';

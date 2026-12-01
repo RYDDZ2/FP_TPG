@@ -13,7 +13,7 @@ window.EF.CONFIG = {
   EARLY_WAVE_BONUS_GOLD: 20,
   PRIMAL_SKILL_COOLDOWN: 18,
   PRIMAL_SKILL_DAMAGE: 90,
-  ENEMY_CHAIN_SPACING: 17,
+  ENEMY_CHAIN_SPACING: 24,
 
   ELEMENTS: {
     neutral: {
@@ -294,123 +294,123 @@ window.EF.CONFIG = {
   ENEMIES: {
     goblin: {
       id: 'goblin', name: 'Goblin Raider', hp: 42, speed: 46, gold: 10, livesCost: 1,
-      element: null, radius: 7, ability: 'Fast swarm unit.',
+      element: null, radius: 11, ability: 'Fast swarm unit.',
       desc: 'Quick vanguard scout of Malekith’s goblin tribes.'
     },
     goblinArcher: {
       id: 'goblinArcher', name: 'Goblin Archer', hp: 48, speed: 37, gold: 13, livesCost: 1,
-      element: null, radius: 7, ability: 'Ranged Ambush: briefly disrupts a nearby troop every 5.5s.',
+      element: null, radius: 11, ability: 'Ranged Ambush: briefly disrupts a nearby troop every 5.5s.',
       desc: 'Fires cursed arrows at defending troops to slow their reload briefly.'
     },
     orc: {
       id: 'orc', name: 'Armored Orc', hp: 125, speed: 25, gold: 18, livesCost: 2,
-      element: null, radius: 9, armor: 5, ability: 'Iron Hide: reduces flat physical/basic damage by 5.',
+      element: null, radius: 12, armor: 5, ability: 'Iron Hide: reduces flat physical/basic damage by 5.',
       desc: 'Heavy brute clad in iron plates. Weak to Melt and Overload.'
     },
     skeletonWarrior: {
       id: 'skeletonWarrior', name: 'Skeleton Warrior', hp: 72, speed: 34, gold: 15, livesCost: 1,
-      element: null, radius: 8, reviveChance: 0.35, ability: 'Undying Bone: 35% chance to revive once unless slain by Melt/Overload.',
+      element: null, radius: 11, reviveChance: 0.35, ability: 'Undying Bone: 35% chance to revive once unless slain by Melt/Overload.',
       desc: 'Risen soldier animated by necromantic sparks.'
     },
     iceGoblin: {
       id: 'iceGoblin', name: 'Ice Goblin', hp: 68, speed: 42, gold: 14, livesCost: 1,
-      element: 'ice', radius: 7, ability: 'Ice Immunity. Hit with Fire for Melt!',
+      element: 'ice', radius: 11, ability: 'Ice Immunity. Hit with Fire for Melt!',
       desc: 'Frost-infused goblin thriving inFrozen Dominion blizzards.'
     },
     waterElemental: {
       id: 'waterElemental', name: 'Water Elemental', hp: 96, speed: 34, gold: 18, livesCost: 1,
-      element: 'water', radius: 8, ability: 'Water Immunity. Hit with Ice to Freeze or Lightning for Electro-Charged!',
+      element: 'water', radius: 11, ability: 'Water Immunity. Hit with Ice to Freeze or Lightning for Electro-Charged!',
       desc: 'Living tide spirit that conducts electricity and freezes easily.'
     },
     frostWolf: {
       id: 'frostWolf', name: 'Frost Wolf', hp: 85, speed: 52, gold: 17, livesCost: 1,
-      element: 'ice', radius: 8, ability: 'Ice Immunity & Sprint: very high movement speed.',
+      element: 'ice', radius: 11, ability: 'Ice Immunity & Sprint: very high movement speed.',
       desc: 'Pack predator of the northern peaks.'
     },
     iceGolem: {
       id: 'iceGolem', name: 'Ice Golem', hp: 230, speed: 21, gold: 28, livesCost: 2,
-      element: 'ice', radius: 10, armor: 6, ability: 'Ice Immunity & Frost Armor.',
+      element: 'ice', radius: 15, isLarge: true, armor: 6, ability: 'Ice Immunity & Frost Armor.',
       desc: 'Towering glacier construct shattered best by Fire Melt.'
     },
     fireOrc: {
       id: 'fireOrc', name: 'Fire Orc', hp: 135, speed: 31, gold: 20, livesCost: 2,
-      element: 'fire', radius: 9, ability: 'Fire Immunity. Vulnerable to Ice Melt & Lightning Overload.',
+      element: 'fire', radius: 12, ability: 'Fire Immunity. Vulnerable to Ice Melt & Lightning Overload.',
       desc: 'Berserker forged in volcanic ash.'
     },
     fireElemental: {
       id: 'fireElemental', name: 'Fire Elemental', hp: 110, speed: 37, gold: 21, livesCost: 1,
-      element: 'fire', radius: 8, ability: 'Fire Immunity. Explodes into Overload with Lightning!',
+      element: 'fire', radius: 11, ability: 'Fire Immunity. Explodes into Overload with Lightning!',
       desc: 'Volatile living flame.'
     },
     flameKnight: {
       id: 'flameKnight', name: 'Flame Knight', hp: 220, speed: 27, gold: 30, livesCost: 2,
-      element: 'fire', radius: 10, armor: 7, ability: 'Fire Immunity & Blazing Plate.',
+      element: 'fire', radius: 15, isLarge: true, armor: 7, ability: 'Fire Immunity & Blazing Plate.',
       desc: 'Elite vanguard of the Burning Wastes.'
     },
     lavaBeast: {
       id: 'lavaBeast', name: 'Lava Beast', hp: 310, speed: 22, gold: 38, livesCost: 3,
-      element: 'fire', radius: 11, armor: 8, ability: 'Fire Immunity & Molten Core (regenerates slowly unless chilled).',
+      element: 'fire', radius: 16, isLarge: true, armor: 8, ability: 'Fire Immunity & Molten Core (regenerates slowly unless chilled).',
       desc: 'Colossal magma hound guarding the Fire Core.'
     },
     windHarpy: {
       id: 'windHarpy', name: 'Storm Harpy', hp: 105, speed: 50, gold: 22, livesCost: 1,
-      element: 'wind', radius: 8, ability: 'Wind Immunity & High Aerial Speed.',
+      element: 'wind', radius: 11, ability: 'Wind Immunity & High Aerial Speed.',
       desc: 'Swift winged terror riding howling tempests.'
     },
     thunderKnight: {
       id: 'thunderKnight', name: 'Thunder Knight', hp: 235, speed: 32, gold: 34, livesCost: 2,
-      element: 'lightning', radius: 10, armor: 6, ability: 'Lightning Immunity & Storm Shield.',
+      element: 'lightning', radius: 15, isLarge: true, armor: 6, ability: 'Lightning Immunity & Storm Shield.',
       desc: 'Armored tempest paladin charged with storm energy.'
     },
     electricElemental: {
       id: 'electricElemental', name: 'Electric Elemental', hp: 145, speed: 41, gold: 26, livesCost: 2,
-      element: 'lightning', radius: 9, ability: 'Lightning Immunity. Hit with Fire for Overload!',
+      element: 'lightning', radius: 12, ability: 'Lightning Immunity. Hit with Fire for Overload!',
       desc: 'Crackling spark sprite born of pure lightning.'
     },
     voidKnight: {
       id: 'voidKnight', name: 'Elite Void Knight', hp: 340, speed: 29, gold: 45, livesCost: 3,
-      element: null, radius: 11, armor: 10, ability: 'Void Surge: periodically dashes slightly & resists 20% raw dmg.',
+      element: null, radius: 15, isLarge: true, armor: 10, ability: 'Void Surge: periodically dashes slightly & resists 20% raw dmg.',
       desc: 'Malekith’s sworn dark templar.'
     },
     corruptedElemental: {
       id: 'corruptedElemental', name: 'Corrupted Elemental', hp: 260, speed: 35, gold: 38, livesCost: 2,
-      element: null, radius: 10, dmgReduction: 0.25, ability: 'Abyssal Veil: 25% damage reduction; reactions deal full bonus!',
+      element: null, radius: 12, dmgReduction: 0.25, ability: 'Abyssal Veil: 25% damage reduction; reactions deal full bonus!',
       desc: 'Elemental spirit twisted by Void Essence.'
     },
     voidBeast: {
       id: 'voidBeast', name: 'Void Beast', hp: 460, speed: 22, gold: 55, livesCost: 4,
-      element: null, radius: 12, dmgReduction: 0.35, ability: 'Thick Void Hide: 35% damage reduction.',
+      element: null, radius: 16, isLarge: true, dmgReduction: 0.35, ability: 'Thick Void Hide: 35% damage reduction.',
       desc: 'Behemoth summoned from the Rift of Shadows.'
     },
 
     // BOSSES
     bossWarlord: {
       id: 'bossWarlord', name: 'Grommash, Iron Warlord', hp: 1100, speed: 18, gold: 180, livesCost: 10,
-      element: null, radius: 15, armor: 8, isBoss: true, bossType: 'chapter1',
+      element: null, radius: 18, armor: 8, isBoss: true, bossType: 'chapter1',
       ability: 'War Cry (speeds minions) & Heavy Slam (stuns a troop briefly).',
       desc: 'Commander of the Fallen Kingdom invasion force.'
     },
     bossFrostMonarch: {
       id: 'bossFrostMonarch', name: 'Vaelor, Frost Monarch', hp: 1650, speed: 18, gold: 230, livesCost: 10,
-      element: 'ice', radius: 15, armor: 8, isBoss: true, bossType: 'chapter2',
+      element: 'ice', radius: 18, armor: 8, isBoss: true, bossType: 'chapter2',
       ability: 'Ice Immunity, Blizzard Chill (slows troops) & Ice Guard Summon.',
       desc: 'Usurper of the Frozen Dominion Core.'
     },
     bossMagmaColossus: {
       id: 'bossMagmaColossus', name: 'Ignarok, Magma Colossus', hp: 2300, speed: 16, gold: 280, livesCost: 10,
-      element: 'fire', radius: 16, armor: 10, isBoss: true, bossType: 'chapter3',
+      element: 'fire', radius: 19, armor: 10, isBoss: true, bossType: 'chapter3',
       ability: 'Fire Immunity, Molten Shield & Lava Minion Summon.',
       desc: 'Living volcano forged by Malekith.'
     },
     bossTempestArchon: {
       id: 'bossTempestArchon', name: 'Zephyra, Tempest Archon', hp: 2900, speed: 21, gold: 340, livesCost: 10,
-      element: 'lightning', radius: 15, armor: 8, isBoss: true, bossType: 'chapter4',
+      element: 'lightning', radius: 18, armor: 8, isBoss: true, bossType: 'chapter4',
       ability: 'Lightning Immunity, Storm Surge & Harpy Summons.',
       desc: 'Fallen guardian of the Storm of Chaos.'
     },
     malekith: {
       id: 'malekith', name: 'Malekith, Void Sovereign', hp: 4800, speed: 15, gold: 600, livesCost: 20,
-      element: null, radius: 18, armor: 10, isBoss: true, bossType: 'malekith',
+      element: null, radius: 22, armor: 10, isBoss: true, bossType: 'malekith',
       ability: 'Void Blast, Dark Corruption, Summon Minions, Void Shield & Elemental Disruption.',
       desc: 'Master of Void Essence seeking absolute dominion over Aetheria.'
     }

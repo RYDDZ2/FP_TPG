@@ -100,7 +100,7 @@ window.EF.Renderer = class Renderer {
 
       // Road border
       ctx.strokeStyle = pathPalette.outer;
-      ctx.lineWidth = 24;
+      ctx.lineWidth = 28;
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -108,7 +108,7 @@ window.EF.Renderer = class Renderer {
 
       // Road surface
       ctx.strokeStyle = pathPalette.inner;
-      ctx.lineWidth = 18;
+      ctx.lineWidth = 22;
       ctx.stroke();
 
       // Center rune dashes
@@ -200,20 +200,20 @@ window.EF.Renderer = class Renderer {
       const isHovered = hoveredSlot === slot;
       const isMergeCandidate = slot.troop && mergeTargets && mergeTargets.has(slot.troop);
 
-      // Stone pad
+      // Stone pad (sized for 32x32 pixel troops)
       ctx.fillStyle = '#1b1429';
-      ctx.fillRect(slot.x - 11, slot.y - 7, 22, 16);
+      ctx.fillRect(slot.x - 14, slot.y - 8, 28, 18);
       ctx.fillStyle = isHovered && tm.pendingShopType && !slot.troop ? '#62cf93' : '#584c75';
-      ctx.fillRect(slot.x - 10, slot.y - 6, 20, 14);
+      ctx.fillRect(slot.x - 13, slot.y - 7, 26, 16);
       ctx.fillStyle = '#33284a';
-      ctx.fillRect(slot.x - 8, slot.y - 4, 16, 10);
+      ctx.fillRect(slot.x - 11, slot.y - 5, 22, 12);
 
       // Glowing gold border for mergeable partner
       if (isMergeCandidate) {
         const blink = Math.sin(this.time * 10) > 0;
         ctx.strokeStyle = blink ? '#ffd866' : '#ffffff';
         ctx.lineWidth = 2;
-        ctx.strokeRect(slot.x - 13, slot.y - 13, 26, 26);
+        ctx.strokeRect(slot.x - 17, slot.y - 21, 34, 34);
       }
 
       // Ghost preview
@@ -222,7 +222,7 @@ window.EF.Renderer = class Renderer {
         if (spr) {
           ctx.save();
           ctx.globalAlpha = 0.65;
-          ctx.drawImage(spr, Math.round(slot.x - 8), Math.round(slot.y - 11));
+          ctx.drawImage(spr, Math.round(slot.x - 16), Math.round(slot.y - 22));
           ctx.restore();
         }
       }
@@ -239,27 +239,27 @@ window.EF.Renderer = class Renderer {
       if (troop === tm.selectedTroop) {
         ctx.strokeStyle = '#ffd866';
         ctx.lineWidth = 1;
-        ctx.strokeRect(Math.round(troop.x - 10), Math.round(troop.y - 12), 20, 22);
+        ctx.strokeRect(Math.round(troop.x - 16), Math.round(troop.y - 22), 32, 32);
       }
 
       if (spr) {
         ctx.save();
-        ctx.translate(Math.round(troop.x), Math.round(troop.y - 3));
+        ctx.translate(Math.round(troop.x), Math.round(troop.y - 6));
         if (troop.facing < 0) ctx.scale(-1, 1);
-        ctx.drawImage(spr, -8, -8);
+        ctx.drawImage(spr, -16, -16);
         ctx.restore();
       }
 
       // Merge level stars under troop
       for (let i = 0; i < troop.level; i++) {
         ctx.fillStyle = '#ffd866';
-        ctx.fillRect(Math.round(troop.x - (troop.level * 3) / 2 + i * 4), Math.round(troop.y + 8), 2, 2);
+        ctx.fillRect(Math.round(troop.x - (troop.level * 4) / 2 + i * 5), Math.round(troop.y + 11), 3, 3);
       }
 
       // Disrupted indicator
       if (troop.disruptTimer > 0) {
         ctx.fillStyle = '#ff5d73';
-        ctx.fillRect(Math.round(troop.x - 1), Math.round(troop.y - 16), 2, 4);
+        ctx.fillRect(Math.round(troop.x - 1), Math.round(troop.y - 26), 2, 5);
       }
     }
   }
@@ -271,42 +271,40 @@ window.EF.Renderer = class Renderer {
     for (const e of sorted) {
       const x = Math.round(e.x);
       const y = Math.round(e.y);
+      const spr = e.isBoss
+        ? this.game.assets.getSprite(`boss_${e.typeId}`)
+        : this.game.assets.getSprite(`enemy_${e.typeId}_f${e.frozenTimer > 0 ? 0 : (Math.floor(e.animTimer * 5) % 2)}`);
+
+      const sw = spr ? spr.width : 32;
+      const sh = spr ? spr.height : 32;
+      const drawX = Math.round(x - sw / 2);
+      const drawY = Math.round(y - sh + 9);
 
       // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.fillRect(x - 6, y + 5, 12, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.fillRect(x - Math.round(sw * 0.28), y + 5, Math.round(sw * 0.56), 4);
 
-      // Sprite
-      if (e.isBoss) {
-        const spr = this.game.assets.getSprite(`boss_${e.typeId}`);
-        if (spr) {
-          ctx.drawImage(spr, x - 12, y - 14);
-        }
-      } else {
-        const frame = e.frozenTimer > 0 ? 0 : (Math.floor(e.animTimer * 5) % 2);
-        const spr = this.game.assets.getSprite(`enemy_${e.typeId}_f${frame}`);
-        if (spr) {
-          ctx.drawImage(spr, x - 8, y - 10);
-        }
+      if (spr) {
+        ctx.drawImage(spr, drawX, drawY);
       }
 
       // Hit white flash overlay
       if (e.hitFlashTimer > 0) {
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.fillRect(x - e.radius, y - e.radius, e.radius * 2, e.radius * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillRect(drawX + 4, drawY + 4, sw - 8, sh - 8);
       }
 
       // Freeze crystal overlay
       if (e.frozenTimer > 0) {
-        ctx.fillStyle = 'rgba(130, 235, 255, 0.45)';
-        ctx.fillRect(x - e.radius, y - e.radius - 2, e.radius * 2, e.radius * 2);
+        ctx.fillStyle = 'rgba(130, 235, 255, 0.38)';
+        ctx.fillRect(drawX + 3, drawY + 2, sw - 6, sh - 4);
         ctx.strokeStyle = '#d4f8ff';
         ctx.lineWidth = 1;
-        ctx.strokeRect(x - e.radius, y - e.radius - 2, e.radius * 2, e.radius * 2);
+        ctx.strokeRect(drawX + 3, drawY + 2, sw - 6, sh - 4);
       } else if (e.slowTimer > 0) {
         ctx.strokeStyle = '#7ee8fa';
         ctx.lineWidth = 1;
-        ctx.strokeRect(x - e.radius, y - e.radius, e.radius * 2, e.radius * 2);
+        ctx.strokeRect(drawX + 3, drawY + 3, sw - 6, sh - 6);
       }
 
       // Void Shield aura
@@ -314,13 +312,13 @@ window.EF.Renderer = class Renderer {
         ctx.strokeStyle = '#e879f9';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(x, y, e.radius + 4, 0, Math.PI * 2);
+        ctx.arc(x, y - Math.round(sh * 0.2), Math.round(sw * 0.45), 0, Math.PI * 2);
         ctx.stroke();
       }
 
       // HP Bar
-      const barW = e.isBoss ? 28 : 16;
-      const barY = y - (e.isBoss ? 19 : 14);
+      const barW = e.isBoss ? (sw >= 64 ? 42 : 34) : (sw >= 48 ? 28 : 20);
+      const barY = drawY - 5;
       ctx.fillStyle = '#120a17';
       ctx.fillRect(x - barW / 2 - 1, barY - 1, barW + 2, 4);
       const ratio = Math.max(0, e.hp / e.maxHp);
@@ -331,9 +329,9 @@ window.EF.Renderer = class Renderer {
       const badgeEl = e.statusElement || e.element;
       if (badgeEl && elements[badgeEl]) {
         ctx.fillStyle = '#0c0814';
-        ctx.fillRect(x - 3, barY - 7, 6, 6);
+        ctx.fillRect(x - 3, barY - 8, 6, 6);
         ctx.fillStyle = elements[badgeEl].color;
-        ctx.fillRect(x - 2, barY - 6, 4, 4);
+        ctx.fillRect(x - 2, barY - 7, 4, 4);
       }
     }
   }
@@ -385,10 +383,10 @@ window.EF.Renderer = class Renderer {
     }
     ctx.restore();
 
-    // Active Orb sitting in the Primal Launcher core
+    // Active Orb sitting in the Primal Launcher core (16x16)
     const orbSpr = this.game.assets.getSprite(`orb_${l.currentElement}`);
     if (orbSpr) {
-      ctx.drawImage(orbSpr, lx - 6, ly - 6);
+      ctx.drawImage(orbSpr, lx - 8, ly - 8);
     }
   }
 
@@ -410,7 +408,7 @@ window.EF.Renderer = class Renderer {
       if (p.source === 'launcher') {
         const orbSpr = this.game.assets.getSprite(`orb_${p.element}`);
         if (orbSpr) {
-          ctx.drawImage(orbSpr, Math.round(p.x - 6), Math.round(p.y - 6));
+          ctx.drawImage(orbSpr, Math.round(p.x - 8), Math.round(p.y - 8));
           continue;
         }
       }
