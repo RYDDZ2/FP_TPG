@@ -1,48 +1,60 @@
-/* ==================== GAMEPLAY LAYOUT ==================== */
+/* ==========================================================================
+   Layar pertempuran: HUD atas, bar boss, medan perang, inspector, tutorial,
+   dialog visual novel, dock bawah (launcher, troop, aksi), modal hasil
+   ========================================================================== */
+
 #screen-game {
   display: none;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
-  padding: 4px;
-  gap: 4px;
-  background: #0c0914;
+  padding: 8px;
+  gap: 8px;
+  background: var(--ink);
 }
 
 #screen-game.active {
   display: flex;
 }
 
-/* Top HUD */
+/* ---------- HUD atas ---------- */
 .game-hud-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 12px;
+  padding: 8px 14px;
   flex-shrink: 0;
-  flex-wrap: nowrap;
+  border-radius: 16px;
 }
 
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.hud-controls {
+  justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .hud-stat {
   display: flex;
   align-items: center;
-  gap: 5px;
-  background: #130e1f;
-  border: 2px solid #443763;
-  padding: 2px 7px;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px 4px 8px;
+  min-height: 34px;
 }
 
 #hud-icon-heart,
 #hud-icon-gold {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 .hud-icon {
@@ -51,90 +63,96 @@
   display: inline-block;
 }
 
-.icon-heart {
-  background: #ff4d6d;
-  box-shadow: 2px 0 0 #ff4d6d, -2px 0 0 #ff4d6d, 0 2px 0 #c9184a;
-}
-
-.icon-gold {
-  background: #ffd866;
-  border: 2px solid #b87c14;
+/* ikon sudah jelas; label hanya untuk skor */
+.hp-stat .hud-label,
+.gold-stat .hud-label {
+  display: none;
 }
 
 .hud-label {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dim);
 }
 
 .hud-value {
-  font-family: var(--font-pixel);
-  font-size: 10px;
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 
-.hp-stat .hud-value { color: #ff859b; }
-.gold-stat .hud-value { color: var(--text-gold); }
+.hp-stat .hud-value { color: #ff8fa6; }
+.gold-stat .hud-value { color: var(--gold); }
 
 .hud-center {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .hud-stage-name {
-  font-family: var(--font-pixel);
-  font-size: 10px;
-  color: var(--text-gold);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--text);
 }
 
 .hud-wave-row {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  color: #d0c5e8;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dim);
   display: flex;
   gap: 8px;
   justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.hud-controls {
-  gap: 6px;
-  flex-wrap: wrap;
+.hud-sep {
+  opacity: 0.5;
 }
 
-/* Boss HUD */
+/* ---------- Bar boss ---------- */
 .boss-hud {
-  padding: 5px 12px;
-  background: #240f24;
-  border-color: #a64dff;
+  padding: 8px 16px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
+  border-color: rgba(192, 132, 252, 0.55);
+  background: rgba(36, 14, 52, 0.88);
+  border-radius: 16px;
 }
 
 .boss-hud-top {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-pixel);
-  font-size: 9px;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
 }
 
-.boss-name { color: #f1c4ff; }
-.boss-phase { color: #ffd866; }
+.boss-name { color: #f3d3ff; }
+.boss-phase { color: var(--gold); font-size: 13px; }
 
 .boss-bar-outer {
   position: relative;
-  height: 16px;
-  background: #100712;
-  border: 2px solid #6b389e;
+  height: 18px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .boss-bar-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #9d24c9, #e63973);
+  background: linear-gradient(90deg, #a855f7, #ff5d7d);
+  border-radius: 999px;
   transition: width 0.12s linear;
 }
 
@@ -144,20 +162,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-pixel);
-  font-size: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: #fff;
-  text-shadow: 1px 1px 0 #000;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .boss-ability-callout {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  color: #ff9ee7;
-  min-height: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffb3ea;
+  min-height: 16px;
 }
 
-/* Battlefield Stage */
+/* ---------- Medan perang ---------- */
 .battlefield-stage {
   flex: 1;
   min-height: 0;
@@ -166,7 +185,8 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
-  background: #0b0714;
+  background: #070b18;
+  border-radius: 18px;
 }
 
 #game-bg-canvas {
@@ -176,7 +196,8 @@
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  filter: brightness(0.46) saturate(0.9);
+  image-rendering: auto;
+  filter: brightness(0.4) saturate(0.9);
   pointer-events: none;
 }
 
@@ -186,9 +207,11 @@
   width: 960px;
   height: 540px;
   box-sizing: content-box;
-  border: 2px solid #7561a3;
-  box-shadow: 0 0 0 2px #09060f, 0 10px 30px rgba(0, 0, 0, 0.85);
-  background: #0d0a14;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8);
+  background: #0d1226;
   flex-shrink: 0;
 }
 
@@ -197,96 +220,125 @@
   height: 100%;
   display: block;
   cursor: crosshair;
-  image-rendering: -moz-crisp-edges;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-/* Selected Troop Inspector */
+/* ---------- Inspector troop ---------- */
 .troop-inspector {
   position: absolute;
-  bottom: 10px;
-  right: 10px;
-  width: 235px;
-  padding: 9px;
+  bottom: 12px;
+  right: 12px;
+  width: 252px;
+  padding: 12px;
   z-index: 20;
-  background: rgba(21, 15, 34, 0.95);
+  background: rgba(10, 15, 33, 0.95);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+  border-radius: 16px;
 }
 
 .inspector-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .inspector-header canvas {
-  background: #2c2245;
-  border: 2px solid var(--border-gold);
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
 }
 
 .inspector-name {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: var(--text-gold);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .inspector-element {
-  font-size: 16px;
-  color: var(--text-muted);
+  font-size: 13px;
+  color: var(--text-dim);
+  text-transform: capitalize;
 }
 
 .inspector-header .pixel-btn {
   margin-left: auto;
+  align-self: flex-start;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .inspector-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  gap: 6px;
+}
+
+.inspector-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+
+.inspector-stats b {
+  font-family: var(--font-display);
   font-size: 16px;
-  background: #140f21;
-  padding: 6px;
-  border: 1px solid #3c2f59;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .inspector-ability {
-  font-size: 15px;
-  color: #bce8ff;
-  line-height: 1.2;
+  font-size: 13px;
+  color: #b9e9ff;
+  line-height: 1.4;
 }
 
 .inspector-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 8px;
 }
 
 .inspector-merge-hint {
-  font-family: var(--font-pixel);
-  font-size: 7px;
-  color: #ffe27a;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
   line-height: 1.4;
   text-align: center;
-  background: #33250b;
-  padding: 4px;
-  border: 1px solid var(--border-gold);
+  background: rgba(255, 201, 77, 0.1);
+  padding: 6px 8px;
+  border-radius: 8px;
 }
 
-/* Interactive Tutorial Banner */
+/* ---------- Tutorial ---------- */
 .tutorial-banner {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  width: min(330px, 85%);
-  padding: 10px;
+  top: 12px;
+  left: 12px;
+  width: min(340px, 85%);
+  padding: 14px 16px;
   z-index: 25;
-  background: rgba(16, 12, 27, 0.94);
+  background: rgba(10, 15, 33, 0.95);
+  border-left: 4px solid var(--accent);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  border-radius: 14px;
 }
 
 .tutorial-header {
@@ -296,15 +348,15 @@
 }
 
 .tutorial-banner h4 {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .tutorial-banner p {
-  font-size: 17px;
-  color: #dcd4f0;
-  line-height: 1.25;
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.45;
 }
 
 .tutorial-footer {
@@ -314,30 +366,32 @@
 }
 
 .tutorial-progress {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  color: #8ce99a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ok);
 }
 
-/* Visual Novel Overlay */
+/* ---------- Dialog visual novel ---------- */
 .vn-overlay {
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: rgba(8, 5, 14, 0.72);
+  background: linear-gradient(180deg, rgba(5, 8, 20, 0.55), rgba(5, 8, 20, 0.88));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 14px;
-  gap: 10px;
+  padding: 18px;
+  gap: 14px;
 }
 
 .vn-scene-art {
   width: min(560px, 95%);
-  border: 3px solid var(--border-gold);
-  background: #120c1c;
-  box-shadow: 0 6px 0 #07050c;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0d1226;
+  box-shadow: var(--shadow-panel);
 }
 
 #vn-scene-canvas {
@@ -347,36 +401,40 @@
 }
 
 .vn-dialogue-box {
-  width: min(760px, 98%);
-  padding: 12px;
+  width: min(780px, 98%);
+  padding: 16px;
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: stretch;
-  background: rgba(17, 12, 28, 0.96);
+  border-radius: 20px;
 }
 
 .vn-portrait-frame {
-  width: 82px;
-  height: 82px;
+  width: 92px;
+  height: 92px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #23193b;
-  border-color: var(--border-gold);
+  background: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 #vn-portrait-canvas {
-  width: 72px;
-  height: 72px;
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
 }
 
 .vn-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vn-speaker-row {
@@ -386,21 +444,23 @@
 }
 
 .vn-speaker-name {
-  font-family: var(--font-pixel);
-  font-size: 11px;
-  color: var(--text-gold);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .vn-speaker-role {
-  font-size: 16px;
-  color: #a99bc9;
+  font-size: 14px;
+  color: var(--text-faint);
 }
 
 .vn-text {
-  font-size: 20px;
-  line-height: 1.25;
-  color: #f6f1e4;
-  min-height: 44px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+  min-height: 3.1em;
+  max-width: 62ch;
 }
 
 .vn-controls {
@@ -409,47 +469,58 @@
   gap: 8px;
 }
 
-/* Bottom Tactical HUD */
+/* ---------- Dock bawah ---------- */
 .game-hud-bottom {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 0;
+  padding: 8px 6px;
   flex-shrink: 0;
-  flex-wrap: nowrap;
+  border-radius: 16px;
 }
 
 .hud-section {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.hud-section + .hud-section {
+  border-left: 1px solid var(--line);
 }
 
 .section-mini-title {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  color: var(--text-gold);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
 }
 
 .key-hint {
-  color: var(--text-muted);
-  font-size: 7px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-left: 4px;
 }
 
 .launcher-controls-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .orb-queue-box {
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: #130e1f;
-  border: 2px solid #493b69;
-  padding: 3px 6px;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 10px;
 }
 
 .orb-slot {
@@ -457,68 +528,88 @@
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  font-family: var(--font-pixel);
-  font-size: 6px;
-  color: #ccc;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.orb-slot canvas {
+  width: 26px;
+  height: 26px;
 }
 
 .next-orb {
   cursor: pointer;
+  opacity: 0.85;
+}
+
+.next-orb:hover {
+  opacity: 1;
 }
 
 .orb-arrow {
-  font-size: 10px;
-  color: var(--text-gold);
+  font-size: 12px;
+  color: var(--text-faint);
 }
 
 .element-selector {
   display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .elem-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 38px;
-  background: #231b36;
-  border: 2px solid #4f4073;
+  width: 44px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   cursor: pointer;
-  gap: 1px;
-  color: #fff;
-  font-family: var(--font-pixel);
-  font-size: 6px;
-  position: relative;
+  gap: 2px;
+  color: var(--text-dim);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+.elem-btn canvas {
+  width: 22px !important;
+  height: 22px !important;
 }
 
 .elem-btn:hover {
-  filter: brightness(1.18);
+  background: var(--glass-hover);
 }
 
 .elem-btn.active {
-  border-color: var(--border-gold);
-  box-shadow: 0 0 0 1px var(--border-gold), inset 0 0 8px rgba(255, 216, 102, 0.35);
-  background: #33274d;
+  background: rgba(130, 148, 255, 0.2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(130, 148, 255, 0.3);
+  color: var(--text);
+  transform: translateY(-2px);
 }
 
 .elem-dot {
   width: 12px;
   height: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
 }
 
 .elem-key {
   position: absolute;
-  top: 2px;
-  left: 3px;
-  font-size: 6px;
-  color: #b5a7d6;
+  top: 3px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-faint);
 }
 
-/* Troop Shop */
+/* ---------- Toko troop ---------- */
 .troop-shop-panel {
   flex: 1;
   min-width: 0;
@@ -526,68 +617,77 @@
 
 .troop-shop {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   flex-wrap: nowrap;
 }
 
 .shop-troop-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 5px;
-  background: #241b38;
-  border: 2px solid #524278;
-  color: #fff;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
   cursor: pointer;
   min-width: 0;
   flex: 1 1 0;
   text-align: left;
+  transition: background 0.12s, border-color 0.12s;
 }
 
 .shop-troop-btn canvas {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
 }
 
 .shop-troop-btn:hover:not(:disabled) {
-  border-color: #9e87d4;
-  background: #2f2447;
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
 }
 
 .shop-troop-btn.selected {
-  border-color: var(--border-gold);
-  background: #3b2d52;
-  box-shadow: inset 0 0 0 1px var(--border-gold);
+  background: rgba(130, 148, 255, 0.2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(130, 148, 255, 0.3);
 }
 
 .shop-troop-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .shop-troop-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  min-width: 0;
 }
 
 .shop-troop-name {
-  font-family: var(--font-pixel);
-  font-size: 7px;
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+  /* nama panjang (Cannon Knight, Thunder Mage) turun ke baris kedua, tidak dipotong */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .shop-troop-cost {
-  font-family: var(--font-pixel);
-  font-size: 7px;
-  color: var(--text-gold);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
 }
 
 .tactical-actions-panel {
   flex-direction: row;
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tactical-btn {
@@ -595,102 +695,196 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 74px;
-  padding: 6px 8px;
+  gap: 1px;
+  min-width: 82px;
+  padding: 6px 12px;
+  line-height: 1.15;
 }
 
 .tactical-btn small {
-  font-family: var(--font-retro);
-  font-size: 15px;
-  color: #f3e5ab;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
-/* Upgrade List & Results */
+/* ---------- Upgrade forge ---------- */
 .upgrade-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
   overflow-y: auto;
 }
 
 .upgrade-card {
-  background: #211936;
-  border: 2px solid #4e3f73;
-  padding: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .upgrade-card h4 {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: var(--text-gold);
-  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 3px;
 }
 
 .upgrade-card p {
-  font-size: 16px;
-  color: #cfc6e6;
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.4;
 }
 
+.upgrade-card .pixel-btn {
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+/* ---------- Hasil: menang & kalah ---------- */
 .victory-stars {
   text-align: center;
-  font-size: 36px;
-  color: var(--text-gold);
-  letter-spacing: 6px;
-  text-shadow: 2px 2px 0 #593b0a;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--gold);
+  letter-spacing: 8px;
+  text-shadow: 0 6px 24px rgba(255, 201, 77, 0.45);
 }
 
 .result-stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  background: #171226;
-  border: 2px solid #3c2f59;
-  padding: 10px;
-  font-size: 18px;
+}
+
+.result-stats-grid > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 9px 13px;
+}
+
+.result-stats-grid b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
 }
 
 .victory-rewards {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: #8ce99a;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ok);
   text-align: center;
 }
 
 .share-card-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .share-card-box textarea {
   width: 100%;
-  background: #0e0a17;
-  color: #dfd8f0;
-  border: 2px solid #493b69;
-  font-family: var(--font-retro);
-  font-size: 16px;
-  padding: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 8px 10px;
   resize: none;
 }
 
+#modal-victory,
+#modal-defeat {
+  overflow-y: auto;
+}
+
+/* ---------- Responsif ---------- */
+/* Laptop kecil / tablet: dock jadi grid dua baris (launcher + troop) dengan aksi di kanan,
+   supaya tinggi dock tetap kecil dan canvas pertempuran tidak menyusut. */
 @media (max-width: 1120px) {
-  .game-hud-top,
-  .game-hud-bottom,
+  .game-hud-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'launcher actions'
+      'troops actions';
+    column-gap: 8px;
+    row-gap: 8px;
+    padding: 8px 10px;
+  }
+  .launcher-panel { grid-area: launcher; padding: 0; }
+  .troop-shop-panel { grid-area: troops; padding: 0; }
+  .tactical-actions-panel {
+    grid-area: actions;
+    flex-direction: column;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--line);
+  }
+  .hud-section + .hud-section { border-left: 0; }
+  .tactical-actions-panel.hud-section { border-left: 1px solid var(--line); }
+  .tactical-btn {
+    flex: 1;
+    min-width: 86px;
+    padding: 4px 10px;
+  }
   .troop-shop {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
   }
   .shop-troop-btn {
-    flex: 0 1 auto;
-    min-width: 88px;
-    padding: 3px 5px;
+    min-width: 0;
+    padding: 4px 6px 4px 4px;
+    gap: 6px;
   }
-  .elem-btn {
-    width: 38px;
-    height: 36px;
+  .shop-troop-btn canvas { width: 28px; height: 28px; }
+  .shop-troop-name { font-size: 11px; }
+  .shop-troop-cost { font-size: 12px; }
+  .launcher-controls-row { gap: 8px; }
+  .section-mini-title .key-hint { display: none; }
+}
+
+@media (max-width: 760px) {
+  .game-hud-top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 6px;
+    padding: 6px 10px;
   }
+  .hud-controls { justify-content: center; }
+  .troop-shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vn-dialogue-box { flex-direction: column; }
+  .vn-portrait-frame { width: 72px; height: 72px; }
+  #vn-portrait-canvas { width: 60px; height: 60px; }
+  .result-stats-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .game-hud-bottom {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'launcher' 'troops' 'actions';
+  }
+  .tactical-actions-panel {
+    flex-direction: row;
+    border-left: 0;
+    padding: 0;
+  }
+  .tactical-actions-panel.hud-section { border-left: 0; }
+  .launcher-controls-row { flex-wrap: wrap; justify-content: center; }
+  .element-selector { flex-wrap: wrap; justify-content: center; }
+  .elem-btn { width: 40px; height: 46px; }
+  .hud-wave-row { font-size: 12px; }
 }

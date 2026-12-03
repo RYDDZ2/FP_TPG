@@ -21,7 +21,7 @@ window.EF.AchievementManager = class AchievementManager {
     this.save.save();
 
     this.audio.playSfx('merge');
-    this.ui.showToast(`ACHIEVEMENT: ${def.title} (+${def.reward} Essence)`);
+    this.ui.showToast(`Achievement unlocked: ${def.title} (+${def.reward} Essence)`);
     return true;
   }
 

@@ -8,7 +8,7 @@ window.EF = window.EF || {};
 window.EF.UIManager = class UIManager {
   constructor(game) {
     this.game = game;
-    this.selectedChapterId = 1;
+    this.worldMap = new window.EF.WorldMap(game, this);
     this.activeEncycTab = 'elements';
     this.activeAchFilter = 'all';
     this.menuAnimPhase = 0;
@@ -120,6 +120,8 @@ window.EF.UIManager = class UIManager {
     div.className = 'toast-item';
     div.textContent = msg;
     container.appendChild(div);
+    // maksimal 3 toast sekaligus supaya layar tidak tertutup saat banyak event
+    while (container.children.length > 3) container.firstElementChild.remove();
     setTimeout(() => div.remove(), 3100);
   }
 
@@ -345,12 +347,12 @@ window.EF.UIManager = class UIManager {
     const totalStars = this.game.save.getTotalStars();
     document.getElementById('menu-commander-rank').textContent = `Commander Lv.${this.game.save.getCommanderLevel()}`;
     document.getElementById('menu-stars-total').textContent = `★ ${totalStars} / 45`;
-    document.getElementById('menu-endless-best').textContent = `Endless Best: W${d.endlessBestWave}`;
+    document.getElementById('menu-endless-best').textContent = `Endless best W${d.endlessBestWave}`;
 
     const btnCont = document.getElementById('btn-menu-continue');
     if (d.unlockedStages.length > 1 || d.prologueSeen) {
       btnCont.classList.remove('hidden');
-      btnCont.textContent = `CONTINUE (${d.lastPlayedStage || '1-1'})`;
+      btnCont.textContent = `Continue (${d.lastPlayedStage || '1-1'})`;
     } else {
       btnCont.classList.add('hidden');
     }
@@ -628,8 +630,8 @@ window.EF.UIManager = class UIManager {
     document.getElementById('hud-gold').textContent = `${g.economy.gold}`;
     document.getElementById('hud-score').textContent = `${g.score}`;
     document.getElementById('hud-stage-name').textContent = g.stageLabel;
-    document.getElementById('hud-wave').textContent = `WAVE ${g.waveManager.getCurrentWaveNumber()} / ${g.waveManager.getTotalWavesLabel()}`;
-    document.getElementById('hud-enemies').textContent = `ENEMIES: ${g.enemyManager.enemies.length}`;
+    document.getElementById('hud-wave').textContent = `Wave ${g.waveManager.getCurrentWaveNumber()} / ${g.waveManager.getTotalWavesLabel()}`;
+    document.getElementById('hud-enemies').textContent = `Enemies ${g.enemyManager.enemies.length}`;
 
     const callBtn = document.getElementById('btn-call-wave');
     if (g.waveManager.waitingForNextWave && !g.waveManager.allWavesCompleted && g.waveManager.currentWaveIdx >= 0) {
@@ -640,11 +642,11 @@ window.EF.UIManager = class UIManager {
 
     const skillBtn = document.getElementById('btn-primal-skill');
     const cd = g.launcher.skillCooldown;
-    document.getElementById('skill-cooldown-label').textContent = cd > 0 ? `${Math.ceil(cd)}s` : 'READY';
+    document.getElementById('skill-cooldown-label').textContent = cd > 0 ? `${Math.ceil(cd)}s` : 'Ready';
     skillBtn.disabled = cd > 0;
 
-    document.getElementById('btn-speed').textContent = `${g.gameLoop.speedMultiplier}× SPD`;
-    document.getElementById('btn-mute').textContent = g.audio.isMuted() ? 'SFX OFF' : 'SFX ON';
+    document.getElementById('btn-speed').textContent = `Speed ${g.gameLoop.speedMultiplier}×`;
+    document.getElementById('btn-mute').textContent = g.audio.isMuted() ? 'Sound off' : 'Sound on';
     this.refreshShopSelection();
   }
 
@@ -674,12 +676,12 @@ window.EF.UIManager = class UIManager {
     if (spr) pCtx.drawImage(spr, 0, 0, 48, 48);
 
     document.getElementById('inspector-name').textContent = `${tier.name} (Lv.${troop.level})`;
-    document.getElementById('inspector-element').textContent = `${cfg.element.toUpperCase()} • ${cfg.role}`;
+    document.getElementById('inspector-element').textContent = `${cfg.element} · ${cfg.role}`;
     document.getElementById('inspector-stats').innerHTML = `
-      <div>DMG: ${stats.damage}</div>
-      <div>SPD: ${stats.attackSpeed}/s</div>
-      <div>RNG: ${stats.range}</div>
-      <div>TIER: ${troop.level}/${window.EF.CONFIG.MAX_TROOP_LEVEL}</div>
+      <div>Damage<b>${stats.damage}</b></div>
+      <div>Speed<b>${stats.attackSpeed}/s</b></div>
+      <div>Range<b>${stats.range}</b></div>
+      <div>Tier<b>${troop.level}/${window.EF.CONFIG.MAX_TROOP_LEVEL}</b></div>
     `;
     document.getElementById('inspector-ability').textContent = tier.ability;
 
@@ -689,19 +691,19 @@ window.EF.UIManager = class UIManager {
 
     if (troop.level >= window.EF.CONFIG.MAX_TROOP_LEVEL) {
       mergeBtn.disabled = true;
-      mergeBtn.textContent = 'MAX LV';
+      mergeBtn.textContent = 'Max level';
       hintEl.classList.add('hidden');
     } else if (candidates.length > 0) {
       mergeBtn.disabled = false;
-      mergeBtn.textContent = this.game.troopManager.mergeSourceTroop === troop ? 'MERGE NOW!' : `MERGE (${candidates.length})`;
+      mergeBtn.textContent = this.game.troopManager.mergeSourceTroop === troop ? 'Merge now' : `Merge (${candidates.length})`;
       hintEl.classList.toggle('hidden', this.game.troopManager.mergeSourceTroop !== troop);
     } else {
       mergeBtn.disabled = true;
-      mergeBtn.textContent = 'NO TWIN';
+      mergeBtn.textContent = 'No twin';
       hintEl.classList.add('hidden');
     }
 
-    document.getElementById('btn-troop-sell').textContent = `SELL (+${troop.getSellValue()}g)`;
+    document.getElementById('btn-troop-sell').textContent = `Sell (+${troop.getSellValue()}g)`;
   }
 
   hideTroopInspector() {
@@ -713,8 +715,8 @@ window.EF.UIManager = class UIManager {
     const wasHidden = hud.classList.contains('hidden');
     hud.classList.remove('hidden');
     if (wasHidden) this.updateCanvasIntegerScale();
-    document.getElementById('boss-name-label').textContent = boss.name.toUpperCase();
-    document.getElementById('boss-phase-label').textContent = `PHASE ${phase}`;
+    document.getElementById('boss-name-label').textContent = boss.name;
+    document.getElementById('boss-phase-label').textContent = `Phase ${phase}`;
     const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
     document.getElementById('boss-hp-fill').style.width = `${pct}%`;
     document.getElementById('boss-hp-text').textContent = `${Math.max(0, Math.round(boss.hp))} / ${boss.maxHp}`;
@@ -747,7 +749,7 @@ window.EF.UIManager = class UIManager {
       `;
       const btn = document.createElement('button');
       btn.className = 'pixel-btn pixel-btn-sm pixel-btn-gold';
-      btn.textContent = isMax ? 'MAXED' : `${cost}g`;
+      btn.textContent = isMax ? 'Maxed' : `${cost}g`;
       btn.disabled = isMax || !this.game.economy.canAfford(cost);
       btn.addEventListener('click', () => {
         if (this.game.upgradeManager.purchase(cfg.id)) {
@@ -763,85 +765,15 @@ window.EF.UIManager = class UIManager {
   renderChapterScreen() {
     const save = this.game.save;
     document.getElementById('chapters-stars-badge').textContent = `★ ${save.getTotalStars()} / 45`;
-    document.getElementById('chapters-essence-badge').textContent = `Essence: ${save.data.essence}`;
-
-    const chList = document.getElementById('chapter-list');
-    chList.innerHTML = '';
-
-    for (const ch of window.EF.CONFIG.CHAPTERS) {
-      const anyUnlocked = ch.stages.some((st) => save.isStageUnlocked(st.id));
-      const chStars = ch.stages.reduce((acc, st) => acc + (save.data.stageStars[st.id] || 0), 0);
-      const card = document.createElement('div');
-      card.className = `chapter-card ${this.selectedChapterId === ch.id ? 'active' : ''} ${anyUnlocked ? '' : 'locked'}`;
-      card.innerHTML = `
-        <div class="chapter-card-top">
-          <span>${ch.isSecret ? 'SECRET' : `CHAPTER ${ch.id}`}</span>
-          <span>★ ${chStars}/${ch.stages.length * 3}</span>
-        </div>
-        <div class="chapter-card-title">${ch.title.replace(/^Chapter \d+:\s*/, '')}</div>
-        <div class="chapter-card-meta">${ch.subtitle}</div>
-      `;
-      card.addEventListener('click', () => {
-        if (!anyUnlocked) {
-          this.showToast(ch.isSecret ? 'Unlock via 12 Stars or 4 Reactions!' : 'Clear the previous chapter first!');
-          return;
-        }
-        this.game.audio.playSfx('click');
-        this.selectedChapterId = ch.id;
-        this.renderChapterScreen();
-      });
-      chList.appendChild(card);
-    }
-
-    const ch = window.EF.CONFIG.CHAPTERS.find((c) => c.id === this.selectedChapterId) || window.EF.CONFIG.CHAPTERS[0];
-    const container = document.getElementById('stage-list-container');
-    container.innerHTML = `
-      <div class="chapter-banner">
-        <h3>${ch.title}</h3>
-        <p>${ch.desc}</p>
-        <div><span class="pixel-badge badge-gold">Core Reward: ${ch.coreReward}</span></div>
-      </div>
-      <div class="stage-cards-grid" id="stage-cards-grid"></div>
-    `;
-    const grid = container.querySelector('#stage-cards-grid');
-    for (const st of ch.stages) {
-      const unlocked = save.isStageUnlocked(st.id);
-      const stars = save.data.stageStars[st.id] || 0;
-      const best = save.data.stageBestScores[st.id] || 0;
-      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-
-      const sc = document.createElement('div');
-      sc.className = `stage-card ${unlocked ? '' : 'locked'}`;
-      sc.innerHTML = `
-        <div>
-          <div class="stage-card-head">
-            <span>STAGE ${st.id}</span>
-            <span class="stage-stars">${starStr}</span>
-          </div>
-          <h4>${st.name}</h4>
-          <p>Waves: ${st.waves.length} • Start Gold: ${st.startGold}g</p>
-          <div class="stage-tags">
-            <span class="stage-tag">${st.paths.length} Spawn Lane${st.paths.length > 1 ? 's' : ''}</span>
-            ${best > 0 ? `<span class="stage-tag">Best: ${best}</span>` : ''}
-          </div>
-        </div>
-      `;
-      const playBtn = document.createElement('button');
-      playBtn.className = 'pixel-btn pixel-btn-sm pixel-btn-primary';
-      playBtn.textContent = unlocked ? 'DEPLOY' : 'LOCKED';
-      playBtn.disabled = !unlocked;
-      playBtn.addEventListener('click', () => {
-        this.game.audio.playSfx('click');
-        this.game.startCampaignStage(st.id);
-      });
-      sc.appendChild(playBtn);
-      grid.appendChild(sc);
-    }
+    document.getElementById('chapters-essence-badge').textContent = `Essence ${save.data.essence}`;
+    // Peta dunia (js/worldMap.js) menggambar semua chapter, stage, bintang, dan tombol Deploy.
+    this.worldMap.selectedStageId = null; // buka peta = fokus ke stage saat ini
+    this.worldMap.render();
   }
 
   renderChallengeScreen() {
     const cleared = this.game.save.data.clearedChallenges;
-    document.getElementById('challenges-cleared-badge').textContent = `Cleared: ${cleared.length} / ${window.EF.CONFIG.CHALLENGES.length}`;
+    document.getElementById('challenges-cleared-badge').textContent = `Cleared ${cleared.length} / ${window.EF.CONFIG.CHALLENGES.length}`;
     const grid = document.getElementById('challenge-grid');
     grid.innerHTML = '';
 
@@ -853,7 +785,7 @@ window.EF.UIManager = class UIManager {
         <div>
           <div class="stage-card-head">
             <span class="pixel-badge badge-red">${ch.badge}</span>
-            <span>${isCleared ? '✓ CLEARED' : 'OPEN'}</span>
+            <span>${isCleared ? '✓ Cleared' : 'Open'}</span>
           </div>
           <h3>${ch.name}</h3>
           <p>${ch.desc}</p>
@@ -862,7 +794,7 @@ window.EF.UIManager = class UIManager {
       `;
       const btn = document.createElement('button');
       btn.className = 'pixel-btn pixel-btn-sm pixel-btn-gold';
-      btn.textContent = 'START TRIAL';
+      btn.textContent = 'Start trial';
       btn.addEventListener('click', () => {
         this.game.audio.playSfx('click');
         this.game.startChallenge(ch.id);
@@ -906,7 +838,7 @@ window.EF.UIManager = class UIManager {
         card.className = `encyc-card ${found ? '' : 'undiscovered'}`;
         card.innerHTML = `
           <div class="encyc-card-head">
-            <h4>${rx.name} (${rx.elements.join(' + ').toUpperCase()})</h4>
+            <h4>${rx.name.charAt(0) + rx.name.slice(1).toLowerCase()} (${rx.elements.map((e) => e.charAt(0).toUpperCase() + e.slice(1)).join(' + ')})</h4>
           </div>
           <p>${found ? rx.desc : 'Trigger this Elemental Reaction in battle to record its full details!'}</p>
         `;
@@ -932,7 +864,7 @@ window.EF.UIManager = class UIManager {
         head.appendChild(h4);
 
         const p = document.createElement('p');
-        p.innerHTML = `<strong>${tr.role}</strong> • Element: ${tr.element.toUpperCase()}<br>Evolutions: ${tr.tiers.map((t) => t.name).join(' → ')}<br>${tr.tiers[0].ability}`;
+        p.innerHTML = `<strong>${tr.role}</strong> • Element: ${tr.element}<br>Evolutions: ${tr.tiers.map((t) => t.name).join(' → ')}<br>${tr.tiers[0].ability}`;
         card.appendChild(head);
         card.appendChild(p);
         body.appendChild(card);
@@ -991,10 +923,10 @@ window.EF.UIManager = class UIManager {
       card.innerHTML = `
         <div class="ach-top">
           <span class="ach-title">${isUnlocked ? '★ ' : '○ '}${ach.title}</span>
-          <span class="ach-bartle">${ach.bartle.toUpperCase()}</span>
+          <span class="ach-bartle">${ach.bartle}</span>
         </div>
         <p>${ach.desc}</p>
-        <small style="color:${isUnlocked ? '#8ce99a' : '#9a8eb8'};">${isUnlocked ? 'UNLOCKED' : `Reward: +${ach.reward} Essence`}</small>
+        <small style="color:${isUnlocked ? '#8ce99a' : '#9a8eb8'};">${isUnlocked ? 'Unlocked' : `Reward: +${ach.reward} Essence`}</small>
       `;
       body.appendChild(card);
     }
@@ -1010,19 +942,20 @@ window.EF.UIManager = class UIManager {
   }
 
   showVictoryModal(stars, isNewClear, shareText) {
-    document.getElementById('victory-title').textContent = this.game.mode === 'challenge' ? 'TRIAL CONQUERED!' : 'VICTORY!';
+    document.getElementById('victory-title').textContent = this.game.mode === 'challenge' ? 'Trial conquered' : 'Victory';
     document.getElementById('victory-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     document.getElementById('victory-stats').innerHTML = `
-      <div>Stage: ${this.game.stageLabel}</div>
-      <div>Score: ${this.game.score}</div>
-      <div>Enemies Slain: ${this.game.stats.kills}</div>
-      <div>Reactions: ${this.game.stats.reactionsTriggered}</div>
-      <div>Troop Merges: ${this.game.stats.merges}</div>
-      <div>HP Left: ${this.game.lives}/${this.game.maxLives}</div>
+      <div>Stage<b>${this.game.stageLabel}</b></div>
+      <div>Score<b>${this.game.score}</b></div>
+      <div>Enemies slain<b>${this.game.stats.kills}</b></div>
+      <div>Reactions<b>${this.game.stats.reactionsTriggered}</b></div>
+      <div>Best combo<b>x${this.game.stats.bestCombo || 0}</b></div>
+      <div>Troop merges<b>${this.game.stats.merges}</b></div>
+      <div>HP left<b>${this.game.lives}/${this.game.maxLives}</b></div>
     `;
     document.getElementById('victory-rewards').textContent = isNewClear
-      ? 'Progress & Stars Saved! +25 Commander Essence Earned'
-      : 'Progress Saved!';
+      ? 'Progress saved. +25 Commander Essence earned.'
+      : 'Progress saved.';
     document.getElementById('share-build-text').value = shareText;
 
     const nextBtn = document.getElementById('btn-victory-next');
@@ -1034,10 +967,10 @@ window.EF.UIManager = class UIManager {
   showDefeatModal() {
     const g = this.game;
     document.getElementById('defeat-stats').innerHTML = `
-      <div>Stage: ${g.stageLabel}</div>
-      <div>Wave Reached: ${g.waveManager.getCurrentWaveNumber()}</div>
-      <div>Score: ${g.score}</div>
-      <div>Kills: ${g.stats.kills}</div>
+      <div>Stage<b>${g.stageLabel}</b></div>
+      <div>Wave reached<b>${g.waveManager.getCurrentWaveNumber()}</b></div>
+      <div>Score<b>${g.score}</b></div>
+      <div>Kills<b>${g.stats.kills}</b></div>
     `;
     this.openModal('defeat');
   }

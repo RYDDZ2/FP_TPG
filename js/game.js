@@ -45,7 +45,9 @@ window.EF.Game = class Game {
     this.maxLives = 20;
     this.score = 0;
     this.timeLimitRemaining = null;
-    this.stats = { kills: 0, reactionsTriggered: 0, merges: 0 };
+    this.stats = { kills: 0, reactionsTriggered: 0, merges: 0, bestCombo: 0 };
+    this.comboCount = 0;
+    this.comboTimer = 0;
 
     // Pools & Effects
     this.projectiles = [];
@@ -81,11 +83,16 @@ window.EF.Game = class Game {
     this.currentChallengeId = null;
     this.victoryDialoguePending = entry.stage.victoryDialogue || null;
 
+    // Kurva kesulitan: makin jauh stage, musuh makin tebal & cepat, gold awal makin ketat.
+    const idx = Math.max(0, this.stageManager.flatStages.findIndex((e) => e.stage.id === entry.stage.id));
+    const D = window.EF.CONFIG.DIFFICULTY;
     this.beginBattleSession({
       biome: entry.chapter.biome,
       label: `${entry.stage.id}: ${entry.stage.name}`,
-      stage: entry.stage,
-      mode: 'campaign'
+      stage: { ...entry.stage, startGold: Math.round((entry.stage.startGold || 180) * D.goldFactor) },
+      mode: 'campaign',
+      hpMult: D.baseHp + idx * D.hpPerStage,
+      speedMult: D.baseSpeed + idx * D.speedPerStage
     });
   }
 
@@ -144,7 +151,7 @@ window.EF.Game = class Game {
     });
   }
 
-  beginBattleSession({ biome, label, stage, mode, maxTroopsLimit = null, timeLimit = null, hpMult = 1 }) {
+  beginBattleSession({ biome, label, stage, mode, maxTroopsLimit = null, timeLimit = null, hpMult = 1, speedMult = 1 }) {
     this.ui.closeModals();
     this.ui.showScreen('game');
     this.currentBiome = biome;
@@ -153,7 +160,9 @@ window.EF.Game = class Game {
     this.lives = this.maxLives;
     this.score = 0;
     this.timeLimitRemaining = timeLimit;
-    this.stats = { kills: 0, reactionsTriggered: 0, merges: 0 };
+    this.stats = { kills: 0, reactionsTriggered: 0, merges: 0, bestCombo: 0 };
+    this.comboCount = 0;
+    this.comboTimer = 0;
 
     this.projectiles = [];
     this.particles = [];
@@ -169,7 +178,7 @@ window.EF.Game = class Game {
     this.launcher.reset(stage.launcherPos);
     this.enemyManager.reset();
     this.bossManager.reset();
-    this.waveManager.setup(stage.waves, mode, hpMult);
+    this.waveManager.setup(stage.waves, mode, hpMult, speedMult);
 
     this.state = 'playing';
     this.audio.playBgm('battle');
@@ -438,8 +447,8 @@ window.EF.Game = class Game {
     }
   }
 
-  addFloatingText(x, y, text, color = '#ffffff') {
-    this.floatingTexts.push({ x, y, text, color, life: 0.75 });
+  addFloatingText(x, y, text, color = '#ffffff', life = 0.75, size = 13) {
+    this.floatingTexts.push({ x, y, text, color, life, size });
   }
 
   addRingEffect(x, y, radius, color) {
@@ -468,6 +477,7 @@ window.EF.Game = class Game {
       ft.life -= dt;
     }
     this.floatingTexts = this.floatingTexts.filter((f) => f.life > 0);
+    if (this.comboTimer > 0) this.comboTimer -= dt;
 
     for (const r of this.ringEffects) r.timer -= dt;
     this.ringEffects = this.ringEffects.filter((r) => r.timer > 0);
@@ -487,6 +497,16 @@ window.EF.Game = class Game {
 
   onReactionTriggered() {
     this.storyManager.notifyReaction();
+    // Combo: reaksi beruntun dalam 2.5 detik menambah skor bonus
+    this.comboCount = (this.comboTimer > 0 ? this.comboCount : 0) + 1;
+    this.comboTimer = 2.5;
+    if (this.comboCount >= 2) {
+      const bonus = 15 * Math.min(this.comboCount, 6);
+      this.addScore(bonus);
+      this.addFloatingText(window.EF.CONFIG.WORLD_WIDTH / 2, 60, `COMBO x${this.comboCount}  +${bonus}`, '#ffd866', 1.3, 20);
+      if (this.comboCount >= 4) this.addShake(3, 0.15);
+      if (this.comboCount > (this.stats.bestCombo || 0)) this.stats.bestCombo = this.comboCount;
+    }
   }
 
   onTroopPlaced(troop) {

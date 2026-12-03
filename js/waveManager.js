@@ -21,7 +21,8 @@ window.EF.WaveManager = class WaveManager {
     this.hpMult = 1;
   }
 
-  setup(waves, mode = 'campaign', hpMult = 1) {
+  setup(waves, mode = 'campaign', hpMult = 1, speedMult = 1) {
+    this.speedMult = speedMult;
     this.waves = waves || [];
     this.mode = mode;
     this.hpMult = hpMult;
@@ -138,13 +139,13 @@ window.EF.WaveManager = class WaveManager {
 
         const endlessScale = this.mode === 'endless'
           ? (1 + this.currentWaveIdx * 0.16)
-          : 1;
+          : 1 + this.currentWaveIdx * window.EF.CONFIG.DIFFICULTY.hpPerWave;
 
         this.game.enemyManager.spawnEnemy(
           enemyId,
           lane,
           this.hpMult * endlessScale,
-          this.mode === 'endless' ? (1 + Math.min(0.45, this.currentWaveIdx * 0.02)) : 1
+          (this.mode === 'endless' ? (1 + Math.min(0.45, this.currentWaveIdx * 0.02)) : 1) * (this.speedMult || 1)
         );
         this.spawnTimer = this.spawnInterval;
       }

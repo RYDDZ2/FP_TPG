@@ -11,6 +11,9 @@ window.EF.AudioManager = class AudioManager {
     this.bgmTimer = null;
     this.currentTheme = null;
     this.stepIndex = 0;
+    this.audioDir = 'assets/audio';
+    this.missingFiles = {};
+    this.fileBgm = null;
   }
 
   ensureContext() {
@@ -69,7 +72,28 @@ window.EF.AudioManager = class AudioManager {
     osc.stop(now + duration + 0.01);
   }
 
+  // ---------- Override file audio (opsional): taruh file di assets/audio/ ----------
+  //   BGM : bgm-menu.mp3, bgm-battle.mp3, bgm-boss.mp3
+  //   SFX : sfx-<nama>.mp3  (mis. sfx-shoot.mp3, sfx-hit.mp3, sfx-victory.mp3)
+  // Kalau file tidak ada, game otomatis memakai synth chiptune bawaan.
   playSfx(name, extra = null) {
+    if (this.isMuted()) return;
+    const key = 'sfx-' + name;
+    if (this.missingFiles[key]) return this.playSynthSfx(name, extra);
+    const sfxVol = this.save.data.settings.sfxVolume;
+    if (sfxVol <= 0.01) return;
+    const a = new Audio(`${this.audioDir}/${key}.mp3`);
+    a.volume = Math.min(1, sfxVol);
+    a.addEventListener('error', () => {
+      if (!this.missingFiles[key]) {
+        this.missingFiles[key] = true;
+        this.playSynthSfx(name, extra);
+      }
+    }, { once: true });
+    a.play().catch(() => {});
+  }
+
+  playSynthSfx(name, extra = null) {
     if (this.isMuted()) return;
     switch (name) {
       case 'shoot': {
@@ -155,11 +179,32 @@ window.EF.AudioManager = class AudioManager {
   }
 
   playBgm(theme) {
-    if (this.currentTheme === theme && this.bgmTimer) return;
+    if (this.currentTheme === theme && (this.bgmTimer || this.fileBgm)) return;
     this.stopBgm();
     this.currentTheme = theme;
     if (this.isMuted()) return;
 
+    const key = 'bgm-' + theme;
+    if (!this.missingFiles[key]) {
+      const el = new Audio(`${this.audioDir}/${key}.mp3`);
+      el.loop = true;
+      el.volume = Math.min(1, this.save.data.settings.bgmVolume);
+      this.fileBgm = el;
+      el.addEventListener('error', () => {
+        this.missingFiles[key] = true;
+        if (this.fileBgm === el) {
+          this.fileBgm = null;
+          if (this.currentTheme === theme) this.startSynthBgm(theme);
+        }
+      }, { once: true });
+      el.play().catch(() => {});
+      return;
+    }
+    this.startSynthBgm(theme);
+  }
+
+  startSynthBgm(theme) {
+    if (this.bgmTimer) return;
     const melodies = {
       menu: {
         tempo: 260,
@@ -204,6 +249,10 @@ window.EF.AudioManager = class AudioManager {
   }
 
   stopBgm() {
+    if (this.fileBgm) {
+      this.fileBgm.pause();
+      this.fileBgm = null;
+    }
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;

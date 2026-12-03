@@ -11,4 +11,4 @@ To override any procedural sprite with an external PNG spritesheet, place PNG fi
 - `/assets/sprites/environment/` — Biome tiles (`tile_<biome>`)
 - `/assets/sprites/effects/` — Particle/reaction spritesheets
 - `/assets/ui/` — Custom pixel frames & portraits (`portrait_<id>`)
-- `/assets/audio/` — Custom BGM/SFX tracks (optional override for procedural chiptune synth)
+- `/assets/audio/` — Custom audio (opsional, otomatis dipakai bila ada): `bgm-menu.mp3`, `bgm-battle.mp3`, `bgm-boss.mp3`, dan `sfx-<nama>.mp3` (nama: shoot, hit, crit, gold, place, merge, upgrade, wave, boss, victory, defeat, freeze, melt, swirl, overload, click, dst). Jika file tidak ada, dipakai synth chiptune bawaan.

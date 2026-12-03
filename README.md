@@ -80,3 +80,40 @@ Then open `http://localhost:8080` in your browser.
   - `waveManager.js`, `stageManager.js`, `economyManager.js`, `upgradeManager.js`
   - `storyManager.js`, `achievementManager.js`, `uiManager.js`, `renderer.js`, `inputManager.js`, `gameLoop.js`, `game.js`, `main.js`
 - `assets/` — Organized external asset folders (`/sprites/...`, `/ui/`, `/audio/`)
+
+---
+
+## Catatan redesign UI (2 Des 2026)
+
+**Tema UI baru** (css/style.css, css/menu.css, css/game-ui.css): kaca gelap biru-malam, tombol/panel membulat,
+dengan warna lima elemen (es, air, angin, api, petir) sebagai identitas. Pita lima warna dipakai di judul menu dan tepi atas modal.
+Nama class CSS dan id elemen tidak diubah, jadi logika JS tetap sama.
+
+- **Font** dibundel lokal di `assets/fonts/` (Bricolage Grotesque + Figtree, lisensi OFL). Tidak lagi memakai Google Fonts, jadi jalan offline dan aman untuk upload ke gameedukasi.com.
+- **Menu utama** dua kolom (judul besar rata kiri + daftar tombol). Semua label diubah ke sentence case.
+- **Dock bawah** responsif: di layar <=1120px jadi grid dua baris, di HP jadi satu kolom. Canvas tidak lagi menyusut.
+- Sprite pixel-art di dalam canvas sengaja tidak diubah (itu aset dunia game). Untuk menggantinya, lihat `js/assetManager.js`.
+
+**Perbaikan bug**
+- Dialog prolog dari menu: teks tidak muncul karena game loop belum jalan saat prolog. Ditambah ticker kecil di `js/storyManager.js` (`ensureTicker`).
+- Toast dibatasi maksimal 3 sekaligus dan dipindah ke bawah HUD supaya tidak menutupi nama stage.
+
+**Cara uji cepat**: jalankan `python3 -m http.server 8000` di folder ini lalu buka http://localhost:8000
+(jangan buka lewat file:// karena font dan aset dimuat lewat fetch/URL relatif).
+
+## World map (peta dunia gaya Line Ranger)
+
+File: `js/worldMap.js` (class `window.EF.WorldMap`, dipakai oleh `uiManager.renderChapterScreen()`).
+
+- Node stage dibuat otomatis dari `CONFIG.CHAPTERS`; tiap chapter = satu region di peta. Tambah chapter/stage baru di config, peta ikut bertambah.
+- Posisi node: `nodeSlots` (zig-zag, genap/ganjil). Chapter rahasia memakai satu node di tengah.
+- Dekorasi region (hutan, salju, gunung api, badai, void) dibuat per biome dengan RNG ber-seed, jadi selalu sama.
+- Status node: locked / open / cleared / current (penanda emas) / selected. Boss berbentuk duri. Bintang 0-3 per stage.
+- Kontrol: drag atau scroll untuk menggeser, chip chapter untuk lompat, tombol panah kiri/kanan, klik = pilih, klik dua kali atau tombol Deploy = main, Enter/Space di node = pilih.
+- Tes: dijalankan di Chromium headless (1366x768, 1024x640, 390x844), belum di perangkat sentuh asli.
+
+## Balance & combo (3 Des 2026)
+
+- Kurva kesulitan campaign ada di `CONFIG.DIFFICULTY` (`js/gameConfig.js`): HP per stage, HP per wave, kecepatan per stage, faktor gold awal. Ubah angkanya untuk menyetel balance tanpa menyentuh kode lain.
+- Combo: reaksi elemen beruntun dalam 2,5 detik memberi bonus skor (maks. x6) dan teks "COMBO xN". Combo terbaik tampil di layar kemenangan.
+- Catatan: bot tes bermain nyaris sempurna, jadi pemain manusia akan merasakan game ini lebih sulit. Setel angka di atas setelah playtest dengan teman.

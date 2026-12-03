@@ -294,6 +294,16 @@ window.EF.CONFIG = {
     }
   },
 
+  // Kurva kesulitan campaign (ubah angka di sini untuk menyetel balance)
+  DIFFICULTY: {
+    baseHp: 1.0,        // pengali HP stage pertama
+    hpPerStage: 0.03,   // +3% HP tiap stage berikutnya
+    hpPerWave: 0.05,    // +5% HP tiap wave di dalam stage
+    baseSpeed: 1.0,
+    speedPerStage: 0.008, // +0.8% kecepatan tiap stage
+    goldFactor: 0.9     // gold awal dikurangi 10%
+  },
+
   ENEMIES: {
     goblin: {
       id: 'goblin', name: 'Goblin Raider', hp: 42, speed: 46, gold: 10, livesCost: 1,

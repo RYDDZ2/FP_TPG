@@ -53,6 +53,26 @@ window.EF.StoryManager = class StoryManager {
     this.isOpen = true;
     this.elOverlay.classList.remove('hidden');
     this.renderCurrentLine();
+    this.ensureTicker();
+  }
+
+  /**
+   * Prolog dimainkan dari menu sebelum game loop berjalan, sehingga efek ketik
+   * tidak pernah maju (teks dialog kosong). Ticker kecil ini menjalankan update()
+   * selama dialog terbuka dan game loop belum aktif.
+   */
+  ensureTicker() {
+    if (this.tickerId || this.game.gameLoop.running) return;
+    let last = performance.now();
+    const step = (now) => {
+      this.tickerId = null;
+      if (!this.isOpen || this.game.gameLoop.running) return;
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      this.update(dt);
+      this.tickerId = requestAnimationFrame(step);
+    };
+    this.tickerId = requestAnimationFrame(step);
   }
 
   renderCurrentLine() {

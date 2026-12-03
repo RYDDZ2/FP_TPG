@@ -1,0 +1,6 @@
+Taruh file audio di folder ini (format .mp3). Nama file:
+  bgm-menu.mp3, bgm-battle.mp3, bgm-boss.mp3
+  sfx-shoot.mp3, sfx-hit.mp3, sfx-crit.mp3, sfx-gold.mp3, sfx-place.mp3, sfx-merge.mp3,
+  sfx-upgrade.mp3, sfx-wave.mp3, sfx-boss.mp3, sfx-victory.mp3, sfx-defeat.mp3,
+  sfx-freeze.mp3, sfx-melt.mp3, sfx-swirl.mp3, sfx-overload.mp3, sfx-click.mp3
+File yang tidak ada akan memakai synth chiptune bawaan. Sumber gratis: kenney.nl, opengameart.org, pixabay.com/music

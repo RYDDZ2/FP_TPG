@@ -599,15 +599,17 @@ window.EF.Renderer = class Renderer {
       ctx.fillRect(this.sx(pt.x), this.sy(pt.y), Math.round(pt.size * S), Math.round(pt.size * S));
     }
 
-    ctx.font = 'bold 13px monospace';
     ctx.textAlign = 'center';
     for (const ft of this.game.floatingTexts) {
       const fx = this.sx(ft.x);
       const fy = this.sy(ft.y);
+      ctx.font = `800 ${Math.round(ft.size || 13)}px Figtree, system-ui, sans-serif`;
+      ctx.globalAlpha = Math.min(1, ft.life * 2.5);
       ctx.fillStyle = '#09060f';
       ctx.fillText(ft.text, fx + 1, fy + 1);
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, fx, fy);
+      ctx.globalAlpha = 1;
     }
   }
 };

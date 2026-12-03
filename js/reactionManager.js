@@ -21,7 +21,7 @@ window.EF.ReactionManager = class ReactionManager {
     // Track discovery for Explorer Bartle system
     const newlyDiscovered = this.game.save.discoverReaction(reactionId);
     if (newlyDiscovered) {
-      this.game.ui.showToast(`NEW REACTION DISCOVERED: ${cfg.name}!`);
+      this.game.ui.showToast(`New reaction discovered: ${cfg.name.charAt(0) + cfg.name.slice(1).toLowerCase()}`);
       this.game.achievements.onReactionDiscovered(reactionId);
     }
 
