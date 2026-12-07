@@ -207,6 +207,7 @@ window.EF.Game = class Game {
   }
 
   exitBattleTo(screenName) {
+    this.input.isPointerDown = false;
     this.gameLoop.stop();
     this.storyManager.stopTutorial(false);
     this.state = 'menu';
@@ -215,6 +216,7 @@ window.EF.Game = class Game {
 
   togglePause() {
     if (this.state === 'playing') {
+      this.input.isPointerDown = false;
       this.state = 'paused';
       this.ui.openModal('pause');
     } else if (this.state === 'paused') {
@@ -224,6 +226,7 @@ window.EF.Game = class Game {
   }
 
   pauseForModal() {
+    this.input.isPointerDown = false;
     if (this.state === 'playing') {
       this.state = 'paused';
     }
@@ -272,6 +275,16 @@ window.EF.Game = class Game {
   }
 
   handleKeyDown(e) {
+    if (e.key === 'Escape' && this.ui.modalBackdrop && !this.ui.modalBackdrop.classList.contains('hidden')) {
+      // Allow Escape to close open modals (except victory/defeat result screens)
+      const isResultOpen = !this.ui.modals.victory.classList.contains('hidden') || !this.ui.modals.defeat.classList.contains('hidden');
+      if (!isResultOpen) {
+        this.ui.closeModals();
+        if (this.state === 'paused') this.resumeFromPause();
+      }
+      return;
+    }
+
     if (this.state !== 'playing' && this.state !== 'paused') return;
 
     if (this.storyManager.isOpen && (e.key === 'Enter' || e.key === ' ')) {
@@ -363,7 +376,7 @@ window.EF.Game = class Game {
       if (!p.active) continue;
 
       for (const enemy of this.enemyManager.enemies) {
-        if (!enemy.alive || p.hitIds.has(enemy.id)) continue;
+        if (!enemy.alive || enemy.distance < 0 || p.hitIds.has(enemy.id)) continue;
         const d = Math.hypot(enemy.x - p.x, enemy.y - p.y);
         if (d <= enemy.radius + p.radius) {
           p.hitIds.add(enemy.id);
@@ -381,6 +394,18 @@ window.EF.Game = class Game {
   }
 
   resolveProjectileImpact(proj, enemy) {
+    const applySpecialEffects = (target) => {
+      if (!target || !target.alive) return;
+      if (proj.burnDamage > 0 && !this.elementalSystem.isImmune(target, proj.element)) {
+        target.applyBurn(proj.burnDuration || 2.0, proj.burnDamage);
+      }
+      if (proj.armorBreak > 0 && (target.armor > 0 || target.dmgReduction > 0)) {
+        target.armor = Math.max(0, target.armor - proj.armorBreak);
+        target.dmgReduction = Math.max(0, +(target.dmgReduction - 0.1).toFixed(2));
+        this.addFloatingText(target.x, target.y - 16, 'ARMOR BREAK!', '#fde047');
+      }
+    };
+
     // AoE Splash (Cannon Knight / Pyromancer Lv2+)
     if (proj.aoeRadius > 0) {
       this.addRingEffect(proj.x, proj.y, proj.aoeRadius, proj.element === 'fire' ? '#ff6b35' : '#ffd866');
@@ -388,7 +413,8 @@ window.EF.Game = class Game {
       const targets = this.enemyManager.getEnemiesInRadius(proj.x, proj.y, proj.aoeRadius);
       for (const t of targets) {
         const ratio = t === enemy ? 1 : 0.65;
-        this.applyHitToEnemy(t, Math.round(proj.damage * ratio), proj.element, proj.isCrit, proj.masteryBonus);
+        applySpecialEffects(t);
+        this.applyHitToEnemy(t, Math.round(proj.damage * ratio), proj.element, proj.isCrit, proj.masteryBonus, proj.swirlRadiusBonus);
         if (proj.pushback > 0) this.enemyManager.pushbackEnemy(t, proj.pushback);
       }
       return;
@@ -398,10 +424,11 @@ window.EF.Game = class Game {
       enemy.applySlow(proj.slowFactor, proj.slowDuration);
     }
 
-    this.applyHitToEnemy(enemy, proj.damage, proj.element, proj.isCrit, proj.masteryBonus);
+    applySpecialEffects(enemy);
+    this.applyHitToEnemy(enemy, proj.damage, proj.element, proj.isCrit, proj.masteryBonus, proj.swirlRadiusBonus);
   }
 
-  applyHitToEnemy(enemy, damage, element, isCrit = false, masteryBonus = 0) {
+  applyHitToEnemy(enemy, damage, element, isCrit = false, masteryBonus = 0, swirlRadiusBonus = 0) {
     if (!enemy || !enemy.alive) return;
 
     // Elemental Immunity check
@@ -424,6 +451,7 @@ window.EF.Game = class Game {
     // Apply Elemental Status & check Reactions
     const res = this.elementalSystem.applyElement(enemy, element, damage);
     if (res.reactionId) {
+      if (swirlRadiusBonus > 0) res.swirlRadiusBonus = swirlRadiusBonus;
       this.reactionManager.execute(res.reactionId, enemy, damage, masteryBonus, res, 0);
     } else if (res.appliedElement) {
       const elCfg = window.EF.CONFIG.ELEMENTS[res.appliedElement];
@@ -534,19 +562,22 @@ window.EF.Game = class Game {
 
   onAllWavesCleared() {
     if (this.state !== 'playing') return;
+    this.input.isPointerDown = false;
     this.state = 'ended';
     this.storyManager.stopTutorial(true);
     this.audio.playSfx('victory');
 
     const stars = this.stageManager.calculateStars(this.lives, this.maxLives);
     let isNewClear = false;
+    let essenceEarned = 0;
 
     if (this.mode === 'campaign') {
       isNewClear = !this.save.data.stageStars[this.currentStageId];
       this.save.recordStageVictory(this.currentStageId, stars, this.score);
       this.stageManager.unlockNextAfterVictory(this.currentStageId);
       if (isNewClear) {
-        this.save.data.essence += 25;
+        essenceEarned = 25;
+        this.save.data.essence += essenceEarned;
         this.save.save();
       }
       this.achievements.onStageVictory(this.currentStageId);
@@ -554,7 +585,8 @@ window.EF.Game = class Game {
       isNewClear = !this.save.data.clearedChallenges.includes(this.currentChallengeId);
       this.save.recordChallengeClear(this.currentChallengeId);
       if (isNewClear) {
-        this.save.data.essence += 40;
+        essenceEarned = 40;
+        this.save.data.essence += essenceEarned;
         this.save.save();
       }
       this.achievements.onChallengeCleared();
@@ -566,7 +598,7 @@ window.EF.Game = class Game {
 
     const shareText = `[Elemental Frontier] ${this.stageLabel} CLEARED! ${'★'.repeat(stars)} | Score: ${this.score} | Reactions: ${this.stats.reactionsTriggered} | Squad: ${troopComp}`;
 
-    const showModal = () => this.ui.showVictoryModal(stars, isNewClear, shareText);
+    const showModal = () => this.ui.showVictoryModal(stars, isNewClear, shareText, essenceEarned);
 
     if (this.victoryDialoguePending) {
       const dlg = this.victoryDialoguePending;
@@ -579,6 +611,7 @@ window.EF.Game = class Game {
 
   triggerDefeat(customTip = null) {
     if (this.state === 'ended') return;
+    this.input.isPointerDown = false;
     this.state = 'ended';
     this.storyManager.stopTutorial(false);
     this.audio.playSfx('defeat');

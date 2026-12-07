@@ -47,6 +47,7 @@ window.EF.StoryManager = class StoryManager {
       if (onComplete) onComplete();
       return;
     }
+    if (this.game.input) this.game.input.isPointerDown = false;
     this.queue = lines;
     this.index = 0;
     this.onComplete = onComplete;

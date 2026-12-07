@@ -248,6 +248,12 @@ window.EF.AudioManager = class AudioManager {
     }, song.tempo);
   }
 
+  setBgmVolume(vol) {
+    if (this.fileBgm) {
+      this.fileBgm.volume = Math.max(0, Math.min(1, vol));
+    }
+  }
+
   stopBgm() {
     if (this.fileBgm) {
       this.fileBgm.pause();

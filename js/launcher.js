@@ -23,7 +23,8 @@ window.EF.Launcher = class Launcher {
     this.currentElement = 'neutral';
     this.nextElement = 'ice';
     this.autoCycleOrder = ['ice', 'water', 'fire', 'wind', 'lightning'];
-    this.cycleIdx = 1;
+    this.cycleIdx = 0;
+    this.queuedSwapActive = false;
 
     this.skillCooldown = 0;
   }
@@ -37,7 +38,8 @@ window.EF.Launcher = class Launcher {
     this.recoilOffset = 0;
     this.currentElement = 'neutral';
     this.nextElement = 'ice';
-    this.cycleIdx = 1;
+    this.cycleIdx = 0;
+    this.queuedSwapActive = false;
     this.skillCooldown = 0;
   }
 
@@ -64,6 +66,7 @@ window.EF.Launcher = class Launcher {
   selectElement(elId) {
     if (!window.EF.CONFIG.ELEMENTS[elId]) return;
     this.currentElement = elId;
+    this.queuedSwapActive = false;
     this.game.audio.playSfx('click');
     this.game.ui.updateLauncherOrbs();
   }
@@ -72,22 +75,21 @@ window.EF.Launcher = class Launcher {
     const temp = this.currentElement;
     this.currentElement = this.nextElement;
     this.nextElement = temp;
+    this.queuedSwapActive = true;
     this.game.audio.playSfx('click');
     this.game.ui.updateLauncherOrbs();
   }
 
   advanceQueue() {
-    // Advance nextElement smoothly so players can chain Zuma combos or keep manual choice
-    // Note: if player explicitly selected Neutral/an element, keep currentElement if they didn't swap,
-    // OR let nextElement cycle through useful combo elements:
-    // Actually Zuma-style: firing consumes currentElement, promotes nextElement -> currentElement,
-    // and generates a new nextElement—EXCEPT if the player clicks 1-6, currentElement immediately switches!
-    // Wait: players often expect clicking "Fire (4)" to keep firing Fire or alternate cleanly.
-    // Let's make a smart hybrid: if player clicks 1-6, it locks their chosen element OR we only promote nextElement when using Space/Swap?
-    // Better: keep currentElement sticky when selected via 1-6 so players aren't surprised, while Next Orb holds a ready combo orb they can swap in anytime with Right-Click / Q!
-    // And after swapping & firing that swapped orb, cycle nextElement to the next element in the wheel!
-    this.cycleIdx = (this.cycleIdx + 1) % this.autoCycleOrder.length;
-    this.nextElement = this.autoCycleOrder[this.cycleIdx];
+    // After swapping & firing the queued orb, cycle nextElement to the next distinct wheel element.
+    for (let i = 0; i < this.autoCycleOrder.length; i++) {
+      this.cycleIdx = (this.cycleIdx + 1) % this.autoCycleOrder.length;
+      const candidate = this.autoCycleOrder[this.cycleIdx];
+      if (candidate !== this.currentElement) {
+        this.nextElement = candidate;
+        break;
+      }
+    }
     this.game.ui.updateLauncherOrbs();
   }
 
@@ -146,6 +148,10 @@ window.EF.Launcher = class Launcher {
 
     this.game.audio.playSfx('shoot', this.currentElement);
     this.game.onLauncherShot(this.currentElement);
+    if (this.queuedSwapActive) {
+      this.queuedSwapActive = false;
+      this.advanceQueue();
+    }
     return true;
   }
 

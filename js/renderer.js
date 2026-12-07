@@ -390,6 +390,7 @@ window.EF.Renderer = class Renderer {
     const elements = window.EF.CONFIG.ELEMENTS;
 
     for (const e of sorted) {
+      if (e.distance < 0) continue;
       const x = this.sx(e.x);
       const y = this.sy(e.y);
       const spr = e.isBoss

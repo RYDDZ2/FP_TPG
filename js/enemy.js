@@ -50,6 +50,11 @@ window.EF.Enemy = class Enemy {
     this.electroTickAccum = 0;
     this.electroDamage = 0;
 
+    // Ignite Burn DoT (Flame Archmage Lv.3+)
+    this.burnTimer = 0;
+    this.burnTickAccum = 0;
+    this.burnDamage = 0;
+
     // Special abilities
     this.abilityTimer = 3.5 + Math.random() * 2;
     this.voidShieldHp = 0;
@@ -71,6 +76,11 @@ window.EF.Enemy = class Enemy {
     this.electroTimer = Math.max(this.electroTimer, duration);
     this.electroTickInterval = tickInterval;
     this.electroDamage = Math.max(this.electroDamage, tickDmg);
+  }
+
+  applyBurn(duration, tickDmg) {
+    this.burnTimer = Math.max(this.burnTimer, duration);
+    this.burnDamage = Math.max(this.burnDamage, tickDmg);
   }
 
   getEffectiveSpeed(corruptionSpeedBoost = 1) {
@@ -109,6 +119,17 @@ window.EF.Enemy = class Enemy {
         this.electroTickAccum -= this.electroTickInterval;
         game.enemyManager.damageEnemy(this, this.electroDamage, 'electroCharged', false);
         game.spawnParticles(this.x, this.y, '#c084fc', 4, 35);
+      }
+    }
+
+    // Ignite burn DoT
+    if (this.burnTimer > 0 && this.alive) {
+      this.burnTimer -= dt;
+      this.burnTickAccum += dt;
+      if (this.burnTickAccum >= 0.5) {
+        this.burnTickAccum -= 0.5;
+        game.enemyManager.damageEnemy(this, this.burnDamage, 'fire', false);
+        game.spawnParticles(this.x, this.y, '#ff6b35', 3, 25);
       }
     }
 

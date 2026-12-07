@@ -197,7 +197,7 @@ window.EF.UIManager = class UIManager {
     });
     document.getElementById('btn-mute').addEventListener('click', () => {
       const muted = this.game.audio.toggleMute();
-      document.getElementById('btn-mute').textContent = muted ? 'SFX OFF' : 'SFX ON';
+      document.getElementById('btn-mute').textContent = muted ? 'Sound off' : 'Sound on';
     });
     document.getElementById('btn-help-ingame').addEventListener('click', () => {
       this.game.pauseForModal();
@@ -306,7 +306,9 @@ window.EF.UIManager = class UIManager {
 
     // Settings Controls
     document.getElementById('setting-bgm').addEventListener('input', (e) => {
-      this.game.save.data.settings.bgmVolume = Number(e.target.value) / 100;
+      const vol = Number(e.target.value) / 100;
+      this.game.save.data.settings.bgmVolume = vol;
+      this.game.audio.setBgmVolume(vol);
       this.game.save.save();
     });
     document.getElementById('setting-sfx').addEventListener('input', (e) => {
@@ -941,7 +943,7 @@ window.EF.UIManager = class UIManager {
     document.getElementById('setting-tutorial').checked = s.showTutorialHints;
   }
 
-  showVictoryModal(stars, isNewClear, shareText) {
+  showVictoryModal(stars, isNewClear, shareText, essenceEarned = 25) {
     document.getElementById('victory-title').textContent = this.game.mode === 'challenge' ? 'Trial conquered' : 'Victory';
     document.getElementById('victory-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     document.getElementById('victory-stats').innerHTML = `
@@ -953,8 +955,8 @@ window.EF.UIManager = class UIManager {
       <div>Troop merges<b>${this.game.stats.merges}</b></div>
       <div>HP left<b>${this.game.lives}/${this.game.maxLives}</b></div>
     `;
-    document.getElementById('victory-rewards').textContent = isNewClear
-      ? 'Progress saved. +25 Commander Essence earned.'
+    document.getElementById('victory-rewards').textContent = isNewClear && essenceEarned > 0
+      ? `Progress saved. +${essenceEarned} Commander Essence earned.`
       : 'Progress saved.';
     document.getElementById('share-build-text').value = shareText;
 

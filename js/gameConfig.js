@@ -893,7 +893,16 @@ window.EF.CONFIG = {
       desc: 'Survive an all-elite Void & Armored assault on Thunder Bastion with 3 lanes!',
       rulesText: 'Rule: Elite Enemies Only • +40% Enemy HP',
       stageRef: '4-2',
-      overrides: { hpMult: 1.4, startGold: 480 }
+      overrides: {
+        hpMult: 1.4,
+        startGold: 480,
+        customWaves: [
+          { type: 'Armored Vanguard', interval: 0.8, groups: [{ enemy: 'orc', count: 8 }, { enemy: 'flameKnight', count: 5 }] },
+          { type: 'Storm & Frost', interval: 0.78, groups: [{ enemy: 'iceGolem', count: 5 }, { enemy: 'thunderKnight', count: 7 }] },
+          { type: 'Void Surge', interval: 0.75, groups: [{ enemy: 'corruptedElemental', count: 10 }, { enemy: 'voidKnight', count: 6 }] },
+          { type: 'Abyssal Elite', interval: 0.72, groups: [{ enemy: 'voidKnight', count: 6 }, { enemy: 'voidBeast', count: 5 }, { enemy: 'lavaBeast', count: 3 }] }
+        ]
+      }
     },
     {
       id: 'boss_rush',

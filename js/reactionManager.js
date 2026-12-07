@@ -56,20 +56,23 @@ window.EF.ReactionManager = class ReactionManager {
           ? meta.sourceElement
           : (meta.incomingElement !== 'wind' ? meta.incomingElement : 'fire');
         const dmg = Math.round(cfg.damageBonus * masteryMult);
+        const swirlRadius = cfg.radius + (meta.swirlRadiusBonus || 0);
         this.game.enemyManager.damageEnemy(target, dmg, 'swirl', true);
         this.game.addFloatingText(target.x, target.y - 16, `SWIRL (${spreadEl.toUpperCase()})!`, cfg.color);
         this.game.spawnParticles(target.x, target.y, '#6ef3a5', 14, 70);
-        this.game.addRingEffect(target.x, target.y, cfg.radius, cfg.color);
+        this.game.addRingEffect(target.x, target.y, swirlRadius, cfg.color);
         this.game.audio.playSfx('swirl');
 
         // Spread element to nearby enemies (recursion depth capped at 1)
-        const nearby = this.game.enemyManager.getEnemiesInRadius(target.x, target.y, cfg.radius, target);
+        const nearby = this.game.enemyManager.getEnemiesInRadius(target.x, target.y, swirlRadius, target);
         let spreadCount = 0;
         for (const other of nearby) {
           if (spreadCount >= cfg.maxTargets) break;
           spreadCount++;
-          this.game.enemyManager.damageEnemy(other, Math.round(dmg * 0.75), 'wind', false);
-          if (depth < 1) {
+          if (!this.game.elementalSystem.isImmune(other, 'wind')) {
+            this.game.enemyManager.damageEnemy(other, Math.round(dmg * 0.75), 'wind', false);
+          }
+          if (depth < 1 && other.alive) {
             const res = this.game.elementalSystem.applyElement(other, spreadEl, baseDamage);
             if (res.reactionId) {
               this.execute(res.reactionId, other, baseDamage * 0.85, masteryBonus, res, depth + 1);

@@ -34,13 +34,14 @@ window.EF.Troop = class Troop {
   getStats() {
     const cfg = this.getConfig();
     const lvScale = this.level - 1;
+    const mageAoe = this.typeId === 'mage' && this.level >= 2 ? (this.level >= 4 ? 38 : 24) : 0;
     return {
       damage: Math.round(cfg.damage * (1 + lvScale * 0.58)),
       attackSpeed: +(cfg.attackSpeed * (1 + lvScale * 0.14)).toFixed(2),
       range: Math.round(cfg.range + lvScale * 12),
-      projSpeed: cfg.projSpeed,
+      projSpeed: cfg.projSpeed + (this.typeId === 'windRanger' && this.level >= 2 ? 40 : 0),
       element: cfg.element,
-      aoeRadius: cfg.aoeRadius ? cfg.aoeRadius + (this.level >= 2 ? 12 : 0) + (this.level >= 4 ? 10 : 0) : (this.typeId === 'mage' && this.level >= 2 ? 24 : 0),
+      aoeRadius: cfg.aoeRadius ? cfg.aoeRadius + (this.level >= 2 ? 12 : 0) + (this.level >= 4 ? 10 : 0) : mageAoe,
       slowFactor: cfg.slowFactor ? Math.max(0.35, cfg.slowFactor - lvScale * 0.07) : 0,
       slowDuration: cfg.slowDuration ? cfg.slowDuration + lvScale * 0.45 : 0,
       chainCount: cfg.chainCount ? cfg.chainCount + lvScale : 0,
@@ -144,8 +145,12 @@ window.EF.Troop = class Troop {
         slowFactor: stats.slowFactor,
         slowDuration: stats.slowDuration,
         pushback: (this.typeId === 'cannonKnight' && this.level >= 3) ? 10 : 0,
+        burnDamage: (this.typeId === 'mage' && this.level >= 3) ? Math.round(stats.damage * 0.25) : 0,
+        burnDuration: (this.typeId === 'mage' && this.level >= 3) ? 2.0 : 0,
+        armorBreak: (this.typeId === 'cannonKnight' && this.level >= 4) ? 4 : 0,
+        swirlRadiusBonus: (this.typeId === 'windRanger' && this.level >= 2) ? (this.level - 1) * 14 : 0,
         targetEnemy: target,
-        masteryBonus: (this.level - 1) * 0.12
+        masteryBonus: (this.level - 1) * (this.typeId === 'mage' && this.level >= 4 ? 0.22 : (this.typeId === 'windRanger' ? 0.18 : 0.12))
       });
     }
   }

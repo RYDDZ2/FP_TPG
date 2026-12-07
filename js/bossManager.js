@@ -8,6 +8,7 @@ window.EF = window.EF || {};
 window.EF.BossManager = class BossManager {
   constructor(game) {
     this.game = game;
+    this.activeBosses = []; // [{ enemy, phase, abilityTimer }]
     this.activeBoss = null;
     this.phase = 1;
     this.abilityTimer = 4.0;
@@ -18,6 +19,7 @@ window.EF.BossManager = class BossManager {
   }
 
   reset() {
+    this.activeBosses = [];
     this.activeBoss = null;
     this.phase = 1;
     this.abilityTimer = 4.0;
@@ -29,29 +31,64 @@ window.EF.BossManager = class BossManager {
   }
 
   registerBoss(enemy) {
-    this.activeBoss = enemy;
-    this.phase = 1;
-    this.abilityTimer = 4.2;
+    if (!this.activeBosses.some((b) => b.enemy === enemy)) {
+      this.activeBosses.push({ enemy, phase: 1, abilityTimer: 4.2 });
+    }
+    this.syncPrimaryBoss();
     this.game.audio.playSfx('boss');
     this.game.audio.playBgm('boss');
     this.setCallout(`${enemy.name} enters the battlefield!`);
-    this.game.ui.showBossHud(enemy, this.phase, this.calloutText);
+    this.updateBossHud();
+  }
+
+  syncPrimaryBoss() {
+    this.activeBosses = this.activeBosses.filter((b) => b.enemy && b.enemy.alive);
+    if (this.activeBosses.length === 0) {
+      this.activeBoss = null;
+      this.phase = 1;
+      return null;
+    }
+    // Display the boss furthest along the path on the Boss HUD
+    let primary = this.activeBosses[0];
+    for (const entry of this.activeBosses) {
+      if (entry.enemy.progress > primary.enemy.progress) primary = entry;
+    }
+    this.activeBoss = primary.enemy;
+    this.phase = primary.phase;
+    return primary;
+  }
+
+  updateBossHud() {
+    const primary = this.syncPrimaryBoss();
+    if (!primary) return;
+    const countSuffix = this.activeBosses.length > 1 ? ` (${this.activeBosses.length} Bosses)` : '';
+    const phaseLabel = `${primary.phase}${countSuffix}`;
+    this.game.ui.showBossHud(primary.enemy, phaseLabel, this.calloutText);
   }
 
   onBossDefeated(enemy) {
-    if (this.activeBoss === enemy) {
+    this.activeBosses = this.activeBosses.filter((b) => b.enemy !== enemy && b.enemy && b.enemy.alive);
+    if (this.activeBosses.length === 0) {
       this.activeBoss = null;
       this.disruptionTimer = 0;
       this.corruptionZones = [];
       this.game.ui.hideBossHud();
       this.game.audio.playBgm('battle');
+    } else {
+      this.updateBossHud();
     }
   }
 
   onBossEscaped(enemy) {
-    if (this.activeBoss === enemy) {
+    this.activeBosses = this.activeBosses.filter((b) => b.enemy !== enemy && b.enemy && b.enemy.alive);
+    if (this.activeBosses.length === 0) {
       this.activeBoss = null;
+      this.disruptionTimer = 0;
+      this.corruptionZones = [];
       this.game.ui.hideBossHud();
+      this.game.audio.playBgm('battle');
+    } else {
+      this.updateBossHud();
     }
   }
 
@@ -86,37 +123,46 @@ window.EF.BossManager = class BossManager {
       if (this.calloutTimer <= 0) this.calloutText = '';
     }
 
-    const boss = this.activeBoss;
-    if (!boss || !boss.alive) return;
+    if (this.activeBosses.length === 0) return;
 
-    const hpRatio = boss.hp / boss.maxHp;
-    const newPhase = hpRatio > 0.66 ? 1 : (hpRatio > 0.33 ? 2 : 3);
-    if (newPhase > this.phase) {
-      this.phase = newPhase;
-      this.setCallout(`${boss.name} enters PHASE ${this.phase}!`);
-      this.game.addShake(4, 0.25);
-      this.game.spawnParticles(boss.x, boss.y, '#c084fc', 20, 80);
-    }
+    for (const entry of this.activeBosses) {
+      const boss = entry.enemy;
+      if (!boss || !boss.alive) continue;
 
-    if (boss.frozenTimer <= 0) {
-      this.abilityTimer -= dt;
-      if (this.abilityTimer <= 0) {
-        this.triggerBossAbility(boss);
+      const hpRatio = boss.hp / boss.maxHp;
+      const newPhase = hpRatio > 0.66 ? 1 : (hpRatio > 0.33 ? 2 : 3);
+      if (newPhase > entry.phase) {
+        entry.phase = newPhase;
+        this.setCallout(`${boss.name} enters PHASE ${entry.phase}!`);
+        this.game.addShake(4, 0.25);
+        this.game.spawnParticles(boss.x, boss.y, '#c084fc', 20, 80);
+      }
+
+      if (boss.frozenTimer <= 0) {
+        entry.abilityTimer -= dt;
+        if (entry.abilityTimer <= 0) {
+          this.phase = entry.phase;
+          this.triggerBossAbility(boss, entry);
+        }
       }
     }
 
-    this.game.ui.showBossHud(boss, this.phase, this.calloutText);
+    this.updateBossHud();
   }
 
-  triggerBossAbility(boss) {
+  triggerBossAbility(boss, entry = null) {
+    const activePhase = entry ? entry.phase : this.phase;
     if (boss.bossType === 'malekith') {
-      this.triggerMalekithAbility(boss);
-      this.abilityTimer = this.phase === 1 ? 5.0 : (this.phase === 2 ? 4.2 : 3.6);
+      this.triggerMalekithAbility(boss, activePhase);
+      const nextCd = activePhase === 1 ? 5.0 : (activePhase === 2 ? 4.2 : 3.6);
+      if (entry) entry.abilityTimer = nextCd;
+      else this.abilityTimer = nextCd;
       return;
     }
 
     // Chapter Bosses
-    this.abilityTimer = 5.5;
+    if (entry) entry.abilityTimer = 5.5;
+    else this.abilityTimer = 5.5;
     const troops = this.game.troopManager.troops;
     if (boss.bossType === 'chapter1') {
       if (Math.random() < 0.5 && troops.length > 0) {
@@ -144,11 +190,11 @@ window.EF.BossManager = class BossManager {
     }
   }
 
-  triggerMalekithAbility(boss) {
+  triggerMalekithAbility(boss, activePhase = this.phase) {
     const troops = this.game.troopManager.troops;
     const roll = Math.random();
 
-    if (this.phase === 1) {
+    if (activePhase === 1) {
       // Phase 1: Void Blast
       if (troops.length > 0) {
         const t = troops[Math.floor(Math.random() * troops.length)];
@@ -159,7 +205,7 @@ window.EF.BossManager = class BossManager {
         this.corruptionZones.push({ x: boss.x, y: boss.y, radius: 38, timer: 6 });
         this.setCallout('DARK CORRUPTION! Path tainted by Void Essence!');
       }
-    } else if (this.phase === 2) {
+    } else if (activePhase === 2) {
       // Phase 2: Summon Minions + Dark Corruption + Void Blast
       if (roll < 0.45) {
         this.game.enemyManager.spawnEnemy('corruptedElemental', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 24));

@@ -22,16 +22,19 @@ window.EF.EnemyManager = class EnemyManager {
     const enemy = new window.EF.Enemy(this.nextId++, typeId, safePath, hpMult, speedMult);
     enemy.distance = startDist;
 
-    // Ensure newly spawned enemy doesn't overlap the tail of its lane chain
-    const laneEnemies = this.enemies.filter((e) => e.alive && e.pathIndex === safePath);
-    if (laneEnemies.length > 0) {
-      let minDist = Infinity;
-      for (const other of laneEnemies) {
-        if (other.distance < minDist) minDist = other.distance;
-      }
-      const spacing = window.EF.CONFIG.ENEMY_CHAIN_SPACING;
-      if (enemy.distance > minDist - spacing) {
-        enemy.distance = minDist - spacing;
+    // Ensure newly spawned portal enemies don't overlap the tail of their lane chain.
+    // Mid-lane summons (startDist > 0, e.g. boss summons) stay near startDist.
+    if (startDist <= 0) {
+      const laneEnemies = this.enemies.filter((e) => e.alive && e.pathIndex === safePath);
+      if (laneEnemies.length > 0) {
+        let minDist = Infinity;
+        for (const other of laneEnemies) {
+          if (other.distance < minDist) minDist = other.distance;
+        }
+        const spacing = window.EF.CONFIG.ENEMY_CHAIN_SPACING;
+        if (enemy.distance > minDist - spacing) {
+          enemy.distance = minDist - spacing;
+        }
       }
     }
 
@@ -76,7 +79,7 @@ window.EF.EnemyManager = class EnemyManager {
       } else {
         const overflow = shieldDmg - enemy.voidShieldHp;
         enemy.voidShieldHp = 0;
-        dmg = Math.max(1, Math.round(overflow));
+        dmg = Math.max(1, Math.round(isReaction ? overflow / 2 : overflow));
         this.game.addFloatingText(enemy.x, enemy.y - 16, 'SHIELD BROKEN!', '#f472b6');
       }
     }
@@ -132,7 +135,7 @@ window.EF.EnemyManager = class EnemyManager {
   getEnemiesInRadius(x, y, radius, excludeEnemy = null) {
     const res = [];
     for (const e of this.enemies) {
-      if (!e.alive || e === excludeEnemy) continue;
+      if (!e.alive || e.distance < 0 || e === excludeEnemy) continue;
       if (Math.hypot(e.x - x, e.y - y) <= radius + e.radius) {
         res.push(e);
       }
@@ -164,8 +167,10 @@ window.EF.EnemyManager = class EnemyManager {
         const ahead = lane[i - 1];
         const behind = lane[i];
         const reqGap = Math.max(minSpacing, ahead.radius + behind.radius - 1);
-        if (ahead.distance - behind.distance < reqGap && behind.distance > 0) {
-          behind.distance = Math.max(0, ahead.distance - reqGap);
+        if (ahead.distance - behind.distance < reqGap) {
+          behind.distance = behind.distance > 0
+            ? Math.max(0, ahead.distance - reqGap)
+            : ahead.distance - reqGap;
         }
       }
 

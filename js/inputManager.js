@@ -51,6 +51,10 @@ window.EF.InputManager = class InputManager {
       if (e.button === 0) this.isPointerDown = false;
     });
 
+    window.addEventListener('blur', () => {
+      this.isPointerDown = false;
+    });
+
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // Touch support for smaller viewports
