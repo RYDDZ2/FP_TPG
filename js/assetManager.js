@@ -10,7 +10,7 @@
  *  - Standard Enemies (2 frames): 48x48
  *  - Large Enemies (2 frames): 64x64
  *  - Chapter Bosses: 96x96 | Final Boss Malekith: 112x112
- *  - VN Portraits: 64x64
+ *  - VN Portraits: 128x128 (Anime/Cartoon Pixel Art Busts)
  */
 window.EF = window.EF || {};
 
@@ -414,6 +414,10 @@ window.EF.AssetManager = class AssetManager {
         hood: '#1f64b8', hoodHi: '#6ed4ff', cloak: '#153d75', tunic: '#2c7ad6',
         skin: '#f4d9c6', skinSh: '#c4a290', boots: '#162b52', accent: '#e0faff', weapon: 'iceStaff', hat: true
       },
+      waterMage: {
+        hood: '#0c5c96', hoodHi: '#38bdf8', cloak: '#0b3866', tunic: '#1d75c9',
+        skin: '#f5d0b5', skinSh: '#cf9b7d', boots: '#102a4c', accent: '#bae6fd', weapon: 'waterStaff', circlet: true
+      },
       cannonKnight: {
         hood: '#6a738f', hoodHi: '#bcc6e0', cloak: '#3b4257', tunic: '#7d88a6',
         skin: '#1c1e29', skinSh: '#12131c', boots: '#2b2f3d', accent: '#ffd866', weapon: 'cannon', helmet: true
@@ -509,6 +513,13 @@ window.EF.AssetManager = class AssetManager {
                 this.px(ctx, 13, 12 + bob, 22, 3, s.hood);
                 this.poly(ctx, [[16, 12 + bob], [23, 2 + bob], [31, 12 + bob]], s.hoodHi);
                 this.px(ctx, 17, 10 + bob, 14, 2, s.accent);
+              } else if (s.circlet) {
+                // Aqua Tide Hair + Pearl Circlet
+                this.disc(ctx, 24, 11 + bob, 7, 4, '#134e7a');
+                this.px(ctx, 17, 12 + bob, 2, 10, '#1b6ca8');
+                this.px(ctx, 29, 12 + bob, 2, 10, '#1b6ca8');
+                this.px(ctx, 18, 12 + bob, 12, 2, s.hoodHi);
+                this.px(ctx, 23, 10 + bob, 2, 3, '#e0f2fe');
               } else {
                 // Ranger Hood + Wind Feather
                 this.disc(ctx, 24, 12 + bob, 7, 4, s.hood);
@@ -558,6 +569,18 @@ window.EF.AssetManager = class AssetManager {
               if (frame === 1) {
                 this.disc(ctx, 45, 26 + bob, 3, 4, '#ff9f1c');
                 this.px(ctx, 44, 25 + bob, 2, 3, '#ffffff');
+              }
+            } else if (s.weapon === 'waterStaff') {
+              // Ornate Aqua Trident Staff
+              this.px(ctx, wx, 13 + bob, 2, 27, '#0ea5e9');
+              this.px(ctx, wx - 3, 11 + bob, 8, 2, '#bae6fd');
+              this.px(ctx, wx - 3, 5 + bob, 2, 6, s.hoodHi);
+              this.px(ctx, wx, 3 + bob, 2, 8, '#e0f2fe');
+              this.px(ctx, wx + 3, 5 + bob, 2, 6, s.hoodHi);
+              this.disc(ctx, wx + 1, 12 + bob, 2, 2, '#38bdf8');
+              if (frame === 1) {
+                this.px(ctx, wx - 5, 4 + bob, 2, 2, '#ffffff');
+                this.px(ctx, wx + 5, 6 + bob, 2, 2, '#7dd3fc');
               }
             } else {
               // Ornate Elemental Staff
@@ -816,41 +839,257 @@ window.EF.AssetManager = class AssetManager {
     this.cache.set('boss_malekith', malekith);
   }
 
-  // ==================== 64x64 VISUAL NOVEL PORTRAITS ====================
+  // ==================== 128x128 ANIME / CARTOON PIXEL VISUAL NOVEL PORTRAITS ====================
   buildPortraitSprites() {
     const portraits = {
-      commander: { bg: '#182442', hair: '#2e4a87', hairHi: '#5e88e6', skin: '#f5c79e', armor: '#3a668c', trim: '#ffd866', eye: '#1a1426' },
-      lyra: { bg: '#18362a', hair: '#8c421f', hairHi: '#d4743b', skin: '#fce0c5', armor: '#2a7553', trim: '#ffd866', eye: '#1f5942' },
-      sage: { bg: '#301a17', hair: '#b8b8cc', hairHi: '#f4f4ff', skin: '#edd0b7', armor: '#8c2a1f', trim: '#ffd866', eye: '#ff8c2b', beard: true },
-      warlord: { bg: '#2b131b', hair: '#4b5563', hairHi: '#9ca3af', skin: '#4e7a3d', armor: '#374151', trim: '#d97706', eye: '#ff3b3b' },
-      malekith: { bg: '#160524', hair: '#581c87', hairHi: '#a855f7', skin: '#3b176e', armor: '#240b47', trim: '#f472b6', eye: '#ff2e93', horns: true }
+      commander: {
+        hair: '#254280', hairSh: '#172954', hairHi: '#6aa2ff',
+        skin: '#fde0c8', skinSh: '#e3ad8d', cheek: '#f79c8f',
+        armor: '#2c547d', armorHi: '#4a7fb0', armorSh: '#1b3552',
+        cloak: '#8f2436', trim: '#ffd866', scarf: '#f8fafc',
+        eye: '#2e6ef5', eyeHi: '#9be7ff', eyeWhite: '#ffffff', brow: '#16274f',
+        type: 'commander'
+      },
+      lyra: {
+        hair: '#a64d24', hairSh: '#6b2c12', hairHi: '#ee8947',
+        skin: '#ffead8', skinSh: '#e3b89b', cheek: '#ffa69e',
+        armor: '#216346', armorHi: '#3d9970', armorSh: '#133d2b',
+        cloak: '#194a34', trim: '#ffd866', scarf: '#8ee6b4',
+        eye: '#1c8c5e', eyeHi: '#a3ffce', eyeWhite: '#ffffff', brow: '#692a11',
+        type: 'lyra'
+      },
+      sage: {
+        hair: '#cbd5e1', hairSh: '#94a3b8', hairHi: '#ffffff',
+        skin: '#f6d6bc', skinSh: '#cf9e7d', cheek: '#e89b82',
+        armor: '#8c281c', armorHi: '#c94330', armorSh: '#54140d',
+        cloak: '#5e1710', trim: '#ffd866', scarf: '#ff8f3f',
+        eye: '#f97316', eyeHi: '#fde047', eyeWhite: '#fffbeb', brow: '#e2e8f0',
+        type: 'sage'
+      },
+      warlord: {
+        hair: '#374151', hairSh: '#1f2937', hairHi: '#6b7280',
+        skin: '#558740', skinSh: '#355926', cheek: '#41692f',
+        armor: '#3f4859', armorHi: '#748199', armorSh: '#222733',
+        cloak: '#591c1c', trim: '#d97706', scarf: '#7c2d12',
+        eye: '#ef4444', eyeHi: '#fca5a5', eyeWhite: '#fee2e2', brow: '#1f2937',
+        type: 'warlord'
+      },
+      malekith: {
+        hair: '#4c1d95', hairSh: '#2e1065', hairHi: '#c084fc',
+        skin: '#644496', skinSh: '#442870', cheek: '#7e5bb5',
+        armor: '#200a3d', armorHi: '#4a1b80', armorSh: '#110424',
+        cloak: '#320d57', trim: '#f472b6', scarf: '#a855f7',
+        eye: '#ff2e93', eyeHi: '#fbcfe8', eyeWhite: '#240736', brow: '#2e1065',
+        type: 'malekith'
+      }
     };
 
     for (const [id, p] of Object.entries(portraits)) {
-      const c = this.createPixelCanvas(64, 64, (ctx) => {
-        this.px(ctx, 0, 0, 64, 64, p.bg);
-        this.px(ctx, 2, 2, 60, 60, 'rgba(255,255,255,0.04)');
-        this.disc(ctx, 32, 56, 22, 14, p.armor);
-        this.px(ctx, 16, 44, 32, 6, p.trim);
-        this.disc(ctx, 32, 22, 16, 13, p.hair);
-        this.disc(ctx, 32, 14, 12, 5, p.hairHi);
-        if (p.horns) {
-          this.px(ctx, 12, 4, 6, 14, '#a855f7');
-          this.px(ctx, 46, 4, 6, 14, '#a855f7');
+      const c = this.createPixelCanvas(128, 128, (ctx) => {
+        // 1. Floating Cape / Back Hair Silhouette (Transparent background!)
+        if (p.type === 'lyra') {
+          // Long flowing chestnut locks behind shoulders
+          this.poly(ctx, [[32, 34], [22, 108], [46, 114], [48, 52]], p.hairSh);
+          this.poly(ctx, [[96, 34], [106, 108], [82, 114], [80, 52]], p.hairSh);
+          this.poly(ctx, [[30, 40], [25, 96], [38, 102], [44, 52]], p.hair);
+          this.poly(ctx, [[98, 40], [103, 96], [90, 102], [84, 52]], p.hair);
+        } else if (p.type === 'malekith') {
+          // High Dracula-style dark collar & swirling Void aura wisps
+          this.poly(ctx, [[22, 82], [12, 42], [38, 60]], p.cloak);
+          this.poly(ctx, [[106, 82], [116, 42], [90, 60]], p.cloak);
+          this.poly(ctx, [[26, 78], [18, 48], [38, 62]], p.armorHi);
+          this.poly(ctx, [[102, 78], [110, 48], [90, 62]], p.armorHi);
+          // Back hair strands
+          this.poly(ctx, [[34, 46], [20, 104], [44, 108]], p.hairSh);
+          this.poly(ctx, [[94, 46], [108, 104], [84, 108]], p.hairSh);
+        } else if (p.type === 'commander') {
+          // Heroic high crimson cape behind pauldrons
+          this.poly(ctx, [[24, 78], [14, 126], [114, 126], [104, 78]], p.cloak);
+        } else if (p.type === 'sage') {
+          // Wizard cowl & mystic flames motif
+          this.poly(ctx, [[22, 86], [16, 126], [112, 126], [106, 86]], p.cloak);
         }
-        this.disc(ctx, 32, 29, 12, 12, p.skin);
-        this.px(ctx, 23, 26, 6, 4, '#ffffff');
-        this.px(ctx, 35, 26, 6, 4, '#ffffff');
-        this.px(ctx, 25, 26, 4, 4, p.eye);
-        this.px(ctx, 37, 26, 4, 4, p.eye);
-        this.px(ctx, 23, 24, 6, 2, p.hair);
-        this.px(ctx, 35, 24, 6, 2, p.hair);
-        if (p.beard) {
-          this.disc(ctx, 32, 39, 10, 7, p.hairHi);
+
+        // 2. Sculpted Shoulders, Pauldrons & Anime Fantasy Outfit
+        this.poly(ctx, [[20, 126], [26, 84], [48, 76], [80, 76], [102, 84], [108, 126]], p.armor);
+        // Armor shading & inner tunic
+        this.poly(ctx, [[46, 78], [64, 106], [82, 78]], p.armorSh);
+        this.poly(ctx, [[50, 82], [64, 102], [78, 82]], p.scarf);
+        // Ornate shoulder pauldrons
+        this.disc(ctx, 30, 92, 14, 10, p.armorHi);
+        this.disc(ctx, 98, 92, 14, 10, p.armorHi);
+        this.px(ctx, 22, 83, 18, 3, p.trim);
+        this.px(ctx, 88, 83, 18, 3, p.trim);
+        // Chest emblem / trim
+        this.px(ctx, 44, 78, 40, 4, p.trim);
+        this.disc(ctx, 64, 92, 5, 5, p.trim);
+        this.disc(ctx, 64, 92, 3, 3, p.eye);
+
+        // Class-specific shoulder / chest flair
+        if (p.type === 'commander') {
+          // Diagonal golden baldric & collar gem
+          this.poly(ctx, [[34, 84], [82, 126], [92, 126], [42, 80]], p.trim);
+          this.px(ctx, 61, 89, 6, 6, '#38bdf8');
+        } else if (p.type === 'lyra') {
+          // Green ranger mantle clasp & quiver strap
+          this.poly(ctx, [[32, 84], [96, 84], [84, 98], [44, 98]], p.armorHi);
+          this.px(ctx, 59, 86, 10, 8, p.trim);
+          this.px(ctx, 62, 88, 4, 4, '#52d681');
+        } else if (p.type === 'warlord') {
+          // Heavy iron spikes on pauldrons
+          this.poly(ctx, [[20, 84], [12, 66], [28, 80]], '#cbd5e1');
+          this.poly(ctx, [[108, 84], [116, 66], [100, 80]], '#cbd5e1');
+        }
+
+        // 3. Neck & Under-chin Anime Shadow
+        this.px(ctx, 56, 66, 16, 16, p.skinSh);
+        this.px(ctx, 58, 69, 12, 13, p.skin);
+        this.poly(ctx, [[54, 67], [64, 74], [74, 67]], p.skinSh);
+
+        // 4. Ears
+        if (p.type === 'warlord') {
+          this.poly(ctx, [[36, 46], [22, 40], [38, 56]], p.skin);
+          this.poly(ctx, [[92, 46], [106, 40], [90, 56]], p.skin);
         } else {
-          this.px(ctx, 28, 37, 8, 2, '#9e624d');
+          const earTip = p.type === 'lyra' || p.type === 'malekith';
+          if (earTip) {
+            this.poly(ctx, [[38, 46], [28, 42], [38, 54]], p.skin);
+            this.poly(ctx, [[90, 46], [100, 42], [90, 54]], p.skin);
+          } else {
+            this.disc(ctx, 39, 49, 3, 5, p.skinSh);
+            this.disc(ctx, 89, 49, 3, 5, p.skinSh);
+          }
+        }
+
+        // 5. Anime Face Contour (smooth rounded cheeks + pointed chin!)
+        this.disc(ctx, 64, 45, 23, 21, p.skin);
+        this.poly(ctx, [[41, 48], [46, 63], [64, 72], [82, 63], [87, 48]], p.skin);
+        // Delicate anime cheek shading & soft blush
+        this.px(ctx, 43, 56, 4, 8, p.skinSh);
+        this.px(ctx, 81, 56, 4, 8, p.skinSh);
+        if (p.type !== 'warlord') {
+          this.px(ctx, 45, 51, 7, 3, p.cheek);
+          this.px(ctx, 76, 51, 7, 3, p.cheek);
+        }
+
+        // 6. Back/Top Hair Base Volume
+        this.disc(ctx, 64, 28, 28, 17, p.hair);
+        this.disc(ctx, 64, 22, 23, 10, p.hairSh);
+        // Glossy anime hair highlight arc
+        this.px(ctx, 44, 22, 14, 3, p.hairHi);
+        this.px(ctx, 64, 21, 18, 3, p.hairHi);
+
+        // 7. Expressive Large Anime Eyes (dual specular catchlights + upper lashes!)
+        const drawAnimeEye = (ex, isLeft) => {
+          // Upper thick curved anime eyelash
+          this.px(ctx, ex - 1, 41, 13, 2, '#140c1f');
+          this.px(ctx, isLeft ? ex - 2 : ex + 11, 42, 2, 2, '#140c1f');
+          // Sclera (white of eye)
+          this.px(ctx, ex, 43, 11, 8, p.eyeWhite);
+          // Iris base + bright lower iris gradient
+          const ix = isLeft ? ex + 2 : ex + 1;
+          this.px(ctx, ix, 43, 8, 8, p.eye);
+          this.px(ctx, ix + 1, 48, 6, 3, p.eyeHi);
+          // Pupil
+          this.px(ctx, ix + 2, 45, 4, 4, '#10081c');
+          // Bright anime catchlights (large top-left, tiny bottom-right)
+          this.px(ctx, ix + 1, 43, 3, 3, '#ffffff');
+          this.px(ctx, ix + 6, 49, 2, 2, '#ffffff');
+          // Subtle lower lid
+          this.px(ctx, ex + 2, 51, 7, 1, p.skinSh);
+        };
+        drawAnimeEye(44, true);
+        drawAnimeEye(73, false);
+
+        // 8. Expressive Eyebrows
+        if (p.type === 'warlord' || p.type === 'malekith') {
+          // Sharp furrowed villain/warrior brows
+          this.poly(ctx, [[42, 36], [56, 40], [56, 38], [43, 34]], p.brow);
+          this.poly(ctx, [[86, 36], [72, 40], [72, 38], [85, 34]], p.brow);
+        } else {
+          this.px(ctx, 44, 37, 11, 2, p.brow);
+          this.px(ctx, 73, 37, 11, 2, p.brow);
+        }
+
+        // 9. Nose & Mouth / Tusks / Beard
+        this.px(ctx, 63, 53, 2, 2, p.skinSh); // cute anime dot nose + shadow
+        if (p.type === 'sage') {
+          // Flowing Silver Archmage Beard + wise moustache
+          this.poly(ctx, [[47, 56], [64, 88], [81, 56], [72, 59], [64, 57], [56, 59]], p.hair);
+          this.poly(ctx, [[52, 59], [64, 83], [76, 59]], p.hairHi);
+          this.px(ctx, 56, 57, 16, 3, '#ffffff');
+          this.px(ctx, 60, 61, 8, 2, '#b86f5c');
+        } else if (p.type === 'warlord') {
+          // Scowl + prominent orc tusks
+          this.px(ctx, 57, 62, 14, 3, '#1f1014');
+          this.poly(ctx, [[55, 64], [57, 55], [60, 64]], '#fef3c7');
+          this.poly(ctx, [[68, 64], [71, 55], [73, 64]], '#fef3c7');
+        } else if (p.type === 'malekith') {
+          // Smirk + glowing rune mark on forehead
+          this.px(ctx, 59, 62, 10, 2, '#2d1247');
+          this.px(ctx, 69, 61, 3, 1, '#2d1247');
+          this.px(ctx, 63, 31, 2, 5, '#ff2e93');
+          this.px(ctx, 61, 33, 6, 2, '#f472b6');
+        } else {
+          // Determined anime smile
+          this.px(ctx, 59, 61, 10, 2, '#d4746a');
+          this.px(ctx, 61, 62, 6, 2, '#ffffff');
+          this.px(ctx, 60, 60, 8, 1, '#9e4c44');
+        }
+
+        // 10. Front Anime Hair Bangs & Side Locks (drawn over forehead & brow!)
+        const drawSpikyBangs = (col, hi) => {
+          this.poly(ctx, [[36, 30], [42, 48], [48, 34]], col);
+          this.poly(ctx, [[46, 28], [53, 44], [59, 30]], col);
+          this.poly(ctx, [[57, 26], [64, 43], [71, 26]], col);
+          this.poly(ctx, [[69, 30], [76, 44], [82, 28]], col);
+          this.poly(ctx, [[80, 34], [86, 48], [92, 30]], col);
+          // Side face-framing anime locks
+          this.poly(ctx, [[36, 36], [33, 74], [43, 66], [42, 42]], col);
+          this.poly(ctx, [[92, 36], [95, 74], [85, 66], [86, 42]], col);
+          // Highlight streaks on bangs
+          this.px(ctx, 50, 31, 3, 6, hi);
+          this.px(ctx, 63, 30, 3, 7, hi);
+          this.px(ctx, 76, 31, 3, 6, hi);
+        };
+
+        if (p.type === 'commander') {
+          drawSpikyBangs(p.hair, p.hairHi);
+          // Gold Commander Circlet
+          this.px(ctx, 42, 24, 44, 3, p.trim);
+          this.px(ctx, 62, 22, 4, 5, '#38bdf8');
+        } else if (p.type === 'lyra') {
+          drawSpikyBangs(p.hair, p.hairHi);
+          // Ranger Hood & Leaf Feather Accessory
+          this.poly(ctx, [[34, 24], [64, 8], [94, 24], [88, 30], [64, 16], [40, 30]], p.armorHi);
+          this.poly(ctx, [[84, 24], [102, 8], [94, 28]], '#a7f3d0');
+        } else if (p.type === 'sage') {
+          // Pointed Grand Archmage Wizard Hat + Silver Bangs
+          this.poly(ctx, [[39, 32], [44, 45], [50, 33]], p.hair);
+          this.poly(ctx, [[78, 33], [84, 45], [89, 32]], p.hair);
+          this.poly(ctx, [[22, 30], [106, 30], [92, 23], [36, 23]], p.armor);
+          this.poly(ctx, [[38, 24], [64, 2], [90, 24]], p.armorHi);
+          this.px(ctx, 36, 25, 56, 4, p.trim);
+        } else if (p.type === 'warlord') {
+          // Iron Warlord Horned Helm
+          this.disc(ctx, 64, 25, 26, 13, p.armor);
+          this.px(ctx, 38, 28, 52, 6, p.armorHi);
+          this.px(ctx, 58, 29, 12, 5, p.trim);
+          // Curved Bone Horns
+          this.poly(ctx, [[38, 26], [18, 12], [28, 30]], '#fef3c7');
+          this.poly(ctx, [[90, 26], [110, 12], [100, 30]], '#fef3c7');
+        } else if (p.type === 'malekith') {
+          drawSpikyBangs(p.hair, p.hairHi);
+          // Obsidian Void Crown & Curved Abyssal Horns
+          this.poly(ctx, [[38, 24], [18, 4], [28, 28]], '#a855f7');
+          this.poly(ctx, [[90, 24], [110, 4], [100, 28]], '#a855f7');
+          this.poly(ctx, [[22, 8], [18, 4], [30, 18]], '#f472b6');
+          this.poly(ctx, [[106, 8], [110, 4], [98, 18]], '#f472b6');
+          this.px(ctx, 48, 20, 32, 4, p.trim);
+          this.poly(ctx, [[59, 20], [64, 10], [69, 20]], '#ff2e93');
         }
       });
+      this.applyOutline(c, '#100a1a');
       this.cache.set(`portrait_${id}`, c);
     }
   }

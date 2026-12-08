@@ -171,21 +171,21 @@ window.EF.BossManager = class BossManager {
         this.game.addLightningArc(boss.x, boss.y, t.x, t.y, '#ff6b35');
         this.setCallout('IRON SLAM! A defender is staggered!');
       } else {
-        this.game.enemyManager.spawnEnemy('goblin', boss.pathIndex, 1, 1.15, Math.max(0, boss.distance - 24));
         this.game.enemyManager.spawnEnemy('goblin', boss.pathIndex, 1, 1.15, Math.max(0, boss.distance - 42));
+        this.game.enemyManager.spawnEnemy('goblin', boss.pathIndex, 1, 1.15, Math.max(0, boss.distance - 74));
         this.setCallout('WAR CRY! Goblin raiders summoned!');
       }
     } else if (boss.bossType === 'chapter2') {
       for (const t of troops) t.disruptTimer = 1.8;
-      this.game.enemyManager.spawnEnemy('frostWolf', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 24));
+      this.game.enemyManager.spawnEnemy('frostWolf', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 42));
       this.setCallout('BLIZZARD CHILL! Defenders slowed & Frost Wolf summoned!');
     } else if (boss.bossType === 'chapter3') {
       boss.voidShieldHp = 220;
-      this.game.enemyManager.spawnEnemy('fireElemental', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 24));
+      this.game.enemyManager.spawnEnemy('fireElemental', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 42));
       this.setCallout('MOLTEN SHIELD! Break it with Elemental Reactions!');
     } else if (boss.bossType === 'chapter4') {
-      this.game.enemyManager.spawnEnemy('windHarpy', 0, 1, 1.1, Math.max(0, boss.distance - 22));
-      this.game.enemyManager.spawnEnemy('electricElemental', boss.pathIndex, 1, 1.1, Math.max(0, boss.distance - 40));
+      this.game.enemyManager.spawnEnemy('windHarpy', 0, 1, 1.1, Math.max(0, boss.distance - 38));
+      this.game.enemyManager.spawnEnemy('electricElemental', boss.pathIndex, 1, 1.1, Math.max(0, boss.distance - 72));
       this.setCallout('TEMPEST SURGE! Sky minions descend!');
     }
   }
@@ -202,17 +202,17 @@ window.EF.BossManager = class BossManager {
         this.game.addLightningArc(boss.x, boss.y, t.x, t.y, '#a855f7');
         this.setCallout('VOID BLAST! Malekith disrupts a defender!');
       } else {
-        this.corruptionZones.push({ x: boss.x, y: boss.y, radius: 38, timer: 6 });
+        this.corruptionZones.push({ x: boss.x, y: boss.y, radius: 72, timer: 6 });
         this.setCallout('DARK CORRUPTION! Path tainted by Void Essence!');
       }
     } else if (activePhase === 2) {
       // Phase 2: Summon Minions + Dark Corruption + Void Blast
       if (roll < 0.45) {
-        this.game.enemyManager.spawnEnemy('corruptedElemental', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 24));
+        this.game.enemyManager.spawnEnemy('corruptedElemental', boss.pathIndex, 1, 1, Math.max(0, boss.distance - 42));
         this.game.enemyManager.spawnEnemy('voidKnight', 0, 0.85, 1, 0);
         this.setCallout('SUMMON MINIONS! Void Knights emerge!');
       } else if (roll < 0.8) {
-        this.corruptionZones.push({ x: boss.x, y: boss.y, radius: 44, timer: 7 });
+        this.corruptionZones.push({ x: boss.x, y: boss.y, radius: 84, timer: 7 });
         this.setCallout('DARK CORRUPTION! Enemies surge across tainted ground!');
       } else if (troops.length > 0) {
         const t = troops[Math.floor(Math.random() * troops.length)];
@@ -229,7 +229,7 @@ window.EF.BossManager = class BossManager {
         this.disruptionTimer = 4.2;
         this.setCallout('ELEMENTAL DISRUPTION! Reaction power briefly weakened!');
       } else {
-        this.game.enemyManager.spawnEnemy('corruptedElemental', boss.pathIndex, 1, 1.1, Math.max(0, boss.distance - 24));
+        this.game.enemyManager.spawnEnemy('corruptedElemental', boss.pathIndex, 1, 1.1, Math.max(0, boss.distance - 42));
         if (troops.length > 0) {
           const t = troops[Math.floor(Math.random() * troops.length)];
           t.disruptTimer = 2.8;

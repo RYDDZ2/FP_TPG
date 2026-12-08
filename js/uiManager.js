@@ -57,7 +57,7 @@ window.EF.UIManager = class UIManager {
     let targetH;
     const intScale = Math.floor(Math.min(availW / baseW, availH / baseH));
 
-    // Snap to exact integer scale (1x = 960x540, 2x = 1920x1080) if it fills >= 82% of stage height,
+    // Snap to exact integer scale (1x = 1280x720) if it fits and fills >= 82% of stage height,
     // otherwise scale proportionally 16:9 with nearest-neighbor rendering so the map fills the stage cleanly.
     if (intScale >= 1 && (baseH * intScale) >= availH * 0.82 && (baseW * intScale) <= availW) {
       targetW = baseW * intScale;
@@ -530,6 +530,33 @@ window.EF.UIManager = class UIManager {
   buildElementSelector() {
     const wrap = document.getElementById('element-selector');
     wrap.innerHTML = '';
+
+    // 0: Free Random Orb button (default mode)
+    const rndBtn = document.createElement('button');
+    rndBtn.className = 'elem-btn active';
+    rndBtn.dataset.element = 'random';
+    rndBtn.title = 'Random Orb [0] — Fires free random elemental or neutral orbs (0g)';
+    const rndKey = document.createElement('span');
+    rndKey.className = 'elem-key';
+    rndKey.textContent = '0';
+    const rndIcon = document.createElement('span');
+    rndIcon.className = 'elem-dot';
+    rndIcon.style.background = 'conic-gradient(#7ee8fa, #3b82f6, #ff6b35, #52d681, #c084fc, #e0dcc8)';
+    const rndLabel = document.createElement('span');
+    rndLabel.textContent = 'RND';
+    const rndCost = document.createElement('span');
+    rndCost.className = 'elem-cost free';
+    rndCost.textContent = 'FREE';
+    rndBtn.appendChild(rndKey);
+    rndBtn.appendChild(rndIcon);
+    rndBtn.appendChild(rndLabel);
+    rndBtn.appendChild(rndCost);
+    rndBtn.addEventListener('click', () => {
+      this.game.launcher.selectElement('random');
+    });
+    wrap.appendChild(rndBtn);
+
+    const elemShotCost = window.EF.CONFIG.MANUAL_ELEMENT_SHOT_COST ?? 5;
     for (const el of Object.values(window.EF.CONFIG.ELEMENTS)) {
       const btn = document.createElement('button');
       btn.className = 'elem-btn';
@@ -553,9 +580,15 @@ window.EF.UIManager = class UIManager {
       const labelSpan = document.createElement('span');
       labelSpan.textContent = el.short;
 
+      const costSpan = document.createElement('span');
+      const isFree = el.id === 'neutral';
+      costSpan.className = `elem-cost ${isFree ? 'free' : ''}`;
+      costSpan.textContent = isFree ? 'FREE' : `${elemShotCost}g`;
+
       btn.appendChild(keySpan);
       btn.appendChild(orbCanvas);
       btn.appendChild(labelSpan);
+      btn.appendChild(costSpan);
       btn.addEventListener('click', () => {
         this.game.launcher.selectElement(el.id);
       });
@@ -609,8 +642,9 @@ window.EF.UIManager = class UIManager {
 
   updateLauncherOrbs() {
     const l = this.game.launcher;
+    const activeKey = l.manualMode ? l.currentElement : 'random';
     document.querySelectorAll('.elem-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.element === l.currentElement);
+      btn.classList.toggle('active', btn.dataset.element === activeKey);
     });
 
     const c1 = document.getElementById('canvas-current-orb').getContext('2d');
@@ -659,7 +693,7 @@ window.EF.UIManager = class UIManager {
     }
     const panel = document.getElementById('troop-inspector');
     panel.classList.remove('hidden');
-    if (troop.x > 380 && troop.y > 210) {
+    if (troop.x > 760 && troop.y > 420) {
       panel.style.left = '10px';
       panel.style.right = 'auto';
     } else {

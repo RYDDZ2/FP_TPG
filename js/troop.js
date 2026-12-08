@@ -34,16 +34,18 @@ window.EF.Troop = class Troop {
   getStats() {
     const cfg = this.getConfig();
     const lvScale = this.level - 1;
-    const mageAoe = this.typeId === 'mage' && this.level >= 2 ? (this.level >= 4 ? 38 : 24) : 0;
+    const mageAoe = this.typeId === 'mage' && this.level >= 2 ? (this.level >= 4 ? 72 : 46) : 0;
+    const waterSlow = this.typeId === 'waterMage' && this.level >= 2 ? 0.82 : 0;
+    const waterSlowDur = this.typeId === 'waterMage' && this.level >= 2 ? 1.5 : 0;
     return {
       damage: Math.round(cfg.damage * (1 + lvScale * 0.58)),
       attackSpeed: +(cfg.attackSpeed * (1 + lvScale * 0.14)).toFixed(2),
-      range: Math.round(cfg.range + lvScale * 12),
-      projSpeed: cfg.projSpeed + (this.typeId === 'windRanger' && this.level >= 2 ? 40 : 0),
+      range: Math.round(cfg.range + lvScale * 22),
+      projSpeed: cfg.projSpeed + (this.typeId === 'windRanger' && this.level >= 2 ? 75 : 0),
       element: cfg.element,
-      aoeRadius: cfg.aoeRadius ? cfg.aoeRadius + (this.level >= 2 ? 12 : 0) + (this.level >= 4 ? 10 : 0) : mageAoe,
-      slowFactor: cfg.slowFactor ? Math.max(0.35, cfg.slowFactor - lvScale * 0.07) : 0,
-      slowDuration: cfg.slowDuration ? cfg.slowDuration + lvScale * 0.45 : 0,
+      aoeRadius: cfg.aoeRadius ? cfg.aoeRadius + (this.level >= 2 ? 22 : 0) + (this.level >= 4 ? 18 : 0) : mageAoe,
+      slowFactor: cfg.slowFactor ? Math.max(0.35, cfg.slowFactor - lvScale * 0.07) : waterSlow,
+      slowDuration: cfg.slowDuration ? cfg.slowDuration + lvScale * 0.45 : waterSlowDur,
       chainCount: cfg.chainCount ? cfg.chainCount + lvScale : 0,
       critChance: (this.typeId === 'archer' && this.level >= 3) || (this.typeId === 'thunderMage' && this.level >= 3) ? 0.28 : 0.05
     };
@@ -83,6 +85,7 @@ window.EF.Troop = class Troop {
 
     let maxTargets = 1;
     if (this.typeId === 'iceMage' && this.level >= 3) maxTargets = this.level === 4 ? 3 : 2;
+    if (this.typeId === 'waterMage' && this.level >= 3) maxTargets = this.level === 4 ? 3 : 2;
     if (this.typeId === 'windRanger' && this.level >= 3) maxTargets = this.level === 4 ? 3 : 2;
 
     return candidates.slice(0, maxTargets);
@@ -138,17 +141,17 @@ window.EF.Troop = class Troop {
         speed: stats.projSpeed,
         damage: Math.round(stats.damage * (isCrit ? 1.65 : 1)),
         element: stats.element,
-        radius: this.typeId === 'cannonKnight' ? 6 : 5,
+        radius: (this.typeId === 'cannonKnight' || this.typeId === 'waterMage') ? 8 : 6,
         source: 'troop',
         isCrit,
         aoeRadius: stats.aoeRadius,
         slowFactor: stats.slowFactor,
         slowDuration: stats.slowDuration,
-        pushback: (this.typeId === 'cannonKnight' && this.level >= 3) ? 10 : 0,
+        pushback: (this.typeId === 'cannonKnight' && this.level >= 3) ? 18 : 0,
         burnDamage: (this.typeId === 'mage' && this.level >= 3) ? Math.round(stats.damage * 0.25) : 0,
         burnDuration: (this.typeId === 'mage' && this.level >= 3) ? 2.0 : 0,
         armorBreak: (this.typeId === 'cannonKnight' && this.level >= 4) ? 4 : 0,
-        swirlRadiusBonus: (this.typeId === 'windRanger' && this.level >= 2) ? (this.level - 1) * 14 : 0,
+        swirlRadiusBonus: (this.typeId === 'windRanger' && this.level >= 2) ? (this.level - 1) * 24 : 0,
         targetEnemy: target,
         masteryBonus: (this.level - 1) * (this.typeId === 'mage' && this.level >= 4 ? 0.22 : (this.typeId === 'windRanger' ? 0.18 : 0.12))
       });
@@ -173,7 +176,7 @@ window.EF.Troop = class Troop {
       prevY = curr.y;
 
       // Find next nearest enemy not yet hit
-      const nearby = game.enemyManager.getEnemiesInRadius(curr.x, curr.y, 75);
+      const nearby = game.enemyManager.getEnemiesInRadius(curr.x, curr.y, 130);
       curr = nearby.find((e) => !hitSet.has(e.id)) || null;
     }
     game.audio.playSfx('hit');

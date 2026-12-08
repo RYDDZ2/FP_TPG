@@ -204,8 +204,8 @@
 .canvas-wrapper {
   position: relative;
   z-index: 2;
-  width: 960px;
-  height: 540px;
+  width: 1280px;
+  height: 720px;
   box-sizing: content-box;
   border-radius: 14px;
   overflow: hidden;
@@ -371,24 +371,24 @@
   color: var(--ok);
 }
 
-/* ---------- Dialog visual novel ---------- */
+/* ---------- Dialog visual novel (Left & Right Anime Pixel Busts) ---------- */
 .vn-overlay {
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: linear-gradient(180deg, rgba(5, 8, 20, 0.55), rgba(5, 8, 20, 0.88));
+  background: linear-gradient(180deg, rgba(5, 8, 20, 0.35), rgba(5, 8, 20, 0.86));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 18px;
-  gap: 14px;
+  padding: 16px 20px 18px;
+  gap: 10px;
 }
 
 .vn-scene-art {
-  width: min(560px, 95%);
+  width: min(520px, 92%);
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   background: #0d1226;
   box-shadow: var(--shadow-panel);
@@ -400,32 +400,118 @@
   display: block;
 }
 
-.vn-dialogue-box {
-  width: min(780px, 98%);
-  padding: 16px;
+.vn-stage {
+  position: relative;
+  width: min(860px, 96%);
   display: flex;
-  gap: 16px;
-  align-items: stretch;
-  border-radius: 20px;
-}
-
-.vn-portrait-frame {
-  width: 92px;
-  height: 92px;
-  flex-shrink: 0;
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: var(--ink-2);
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  box-shadow: none;
 }
 
-#vn-portrait-canvas {
-  width: 80px;
-  height: 80px;
-  border-radius: 10px;
+.vn-portraits-layer {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 26px;
+  margin-bottom: -14px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vn-bust-wrap {
+  transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.vn-bust-wrap canvas {
+  width: 176px;
+  height: 176px;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+}
+
+.vn-bust-right canvas {
+  transform: scaleX(-1);
+}
+
+.vn-bust-wrap.is-active {
+  transform: translateY(-6px) scale(1.04);
+  opacity: 1;
+}
+
+.vn-bust-wrap.is-inactive {
+  transform: translateY(4px) scale(0.95);
+  opacity: 0.72;
+  filter: brightness(0.62) saturate(0.75);
+}
+
+.vn-bust-wrap.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.vn-dialogue-frame {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+}
+
+.vn-nameplates-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 4;
+}
+
+.vn-nameplate {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 14px;
+  background: rgba(16, 22, 46, 0.96);
+  border: 1.5px solid rgba(255, 201, 77, 0.75);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+}
+
+.vn-nameplate.is-inactive {
+  opacity: 0.65;
+  filter: brightness(0.75);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.vn-nameplate.is-hidden {
+  visibility: hidden;
+}
+
+.vn-plate-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.vn-plate-role {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.vn-dialogue-box {
+  width: 100%;
+  padding: 16px 20px 14px;
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  border: 1.5px solid rgba(255, 201, 77, 0.65);
+  border-radius: 16px;
+  background: rgba(10, 15, 34, 0.94);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
 }
 
 .vn-content {
@@ -437,30 +523,11 @@
   gap: 8px;
 }
 
-.vn-speaker-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.vn-speaker-name {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.vn-speaker-role {
-  font-size: 14px;
-  color: var(--text-faint);
-}
-
 .vn-text {
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.52;
   color: var(--text);
   min-height: 3.1em;
-  max-width: 62ch;
 }
 
 .vn-controls {
@@ -554,7 +621,7 @@
 
 .element-selector {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 .elem-btn {
@@ -563,23 +630,34 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 50px;
+  width: 42px;
+  height: 52px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
-  gap: 2px;
+  gap: 1px;
   color: var(--text-dim);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   transition: background 0.12s, border-color 0.12s, transform 0.12s;
 }
 
+.elem-cost {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.elem-cost.free {
+  color: #8ce99a;
+}
+
 .elem-btn canvas {
-  width: 22px !important;
-  height: 22px !important;
+  width: 18px !important;
+  height: 18px !important;
 }
 
 .elem-btn:hover {
@@ -617,18 +695,18 @@
 
 .troop-shop {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
 .shop-troop-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px 5px 5px;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   color: var(--text);
   cursor: pointer;
   min-width: 0;
@@ -671,10 +749,10 @@
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.1;
-  /* nama panjang (Cannon Knight, Thunder Mage) turun ke baris kedua, tidak dipotong */
+  line-height: 1.12;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .shop-troop-cost {
@@ -812,6 +890,15 @@
 }
 
 /* ---------- Responsif ---------- */
+@media (max-width: 1460px) {
+  .hud-section { padding: 0 7px; }
+  .elem-btn { width: 38px; }
+  .shop-troop-btn { gap: 4px; padding: 4px 5px 4px 4px; }
+  .shop-troop-btn canvas { width: 26px; height: 26px; }
+  .shop-troop-name { font-size: 11px; }
+  .shop-troop-cost { font-size: 12px; }
+}
+
 /* Laptop kecil / tablet: dock jadi grid dua baris (launcher + troop) dengan aksi di kanan,
    supaya tinggi dock tetap kecil dan canvas pertempuran tidak menyusut. */
 @media (max-width: 1120px) {
@@ -842,8 +929,8 @@
   }
   .troop-shop {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
   }
   .shop-troop-btn {
     min-width: 0;
@@ -865,10 +952,10 @@
     padding: 6px 10px;
   }
   .hud-controls { justify-content: center; }
-  .troop-shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .vn-dialogue-box { flex-direction: column; }
-  .vn-portrait-frame { width: 72px; height: 72px; }
-  #vn-portrait-canvas { width: 60px; height: 60px; }
+  .troop-shop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vn-bust-wrap canvas { width: 120px; height: 120px; }
+  .vn-portraits-layer { padding: 0 10px; }
+  .vn-plate-role { display: none; }
   .result-stats-grid { grid-template-columns: 1fr; }
 }
 

@@ -6,17 +6,19 @@
 window.EF = window.EF || {};
 
 window.EF.CONFIG = {
-  WORLD_WIDTH: 640,
-  WORLD_HEIGHT: 360,
-  CANVAS_WIDTH: 960,
-  CANVAS_HEIGHT: 540,
-  RENDER_SCALE: 1.5,
+  WORLD_WIDTH: 1280,
+  WORLD_HEIGHT: 720,
+  CANVAS_WIDTH: 1280,
+  CANVAS_HEIGHT: 720,
+  RENDER_SCALE: 1,
   MAX_TROOP_LEVEL: 4,
   SELL_REFUND_RATE: 0.7,
   EARLY_WAVE_BONUS_GOLD: 20,
   PRIMAL_SKILL_COOLDOWN: 18,
   PRIMAL_SKILL_DAMAGE: 90,
-  ENEMY_CHAIN_SPACING: 24,
+  ENEMY_CHAIN_SPACING: 32,
+  MANUAL_ELEMENT_SHOT_COST: 5,
+  LAUNCHER_RANDOM_POOL: ['neutral', 'ice', 'water', 'fire', 'wind', 'lightning'],
 
   ELEMENTS: {
     neutral: {
@@ -27,7 +29,7 @@ window.EF.CONFIG = {
       color: '#e0dcc8',
       glow: '#fff7d6',
       statusDuration: 0,
-      desc: 'Pure kinetic arcane bolt. Bypasses all elemental immunities.'
+      desc: 'Pure kinetic arcane bolt (Free 0g). Bypasses all elemental immunities.'
     },
     ice: {
       id: 'ice',
@@ -37,7 +39,7 @@ window.EF.CONFIG = {
       color: '#7ee8fa',
       glow: '#d4f8ff',
       statusDuration: 5.5,
-      desc: 'Chills foes slightly and combines with Water (Freeze) or Fire (Melt).'
+      desc: 'Chills foes (5g manual). Combines with Water (Freeze) or Fire (Melt).'
     },
     water: {
       id: 'water',
@@ -47,7 +49,7 @@ window.EF.CONFIG = {
       color: '#3b82f6',
       glow: '#93c5fd',
       statusDuration: 5.5,
-      desc: 'Soaks foes. Combines with Ice (Freeze) or Lightning (Electro-Charged).'
+      desc: 'Soaks foes (5g manual). Combines with Ice (Freeze) or Lightning (Electro-Charged).'
     },
     fire: {
       id: 'fire',
@@ -57,7 +59,7 @@ window.EF.CONFIG = {
       color: '#ff6b35',
       glow: '#ffb703',
       statusDuration: 5.0,
-      desc: 'Scorches foes. Combines with Ice (Melt) or Lightning (Overload).'
+      desc: 'Scorches foes (5g manual). Combines with Ice (Melt) or Lightning (Overload).'
     },
     wind: {
       id: 'wind',
@@ -67,7 +69,7 @@ window.EF.CONFIG = {
       color: '#52d681',
       glow: '#b7f7cc',
       statusDuration: 0,
-      desc: 'Triggers Swirl on any elemental foe, spreading their status to nearby enemies.'
+      desc: 'Triggers Swirl (5g manual), spreading elemental status to nearby enemies.'
     },
     lightning: {
       id: 'lightning',
@@ -77,7 +79,7 @@ window.EF.CONFIG = {
       color: '#c084fc',
       glow: '#fde047',
       statusDuration: 5.0,
-      desc: 'High voltage strike. Combines with Fire (Overload) or Water (Electro-Charged).'
+      desc: 'High voltage strike (5g manual). Combines with Fire (Overload) or Water (Electro-Charged).'
     }
   },
 
@@ -105,7 +107,7 @@ window.EF.CONFIG = {
       name: 'SWIRL',
       elements: ['wind', 'any'],
       color: '#6ef3a5',
-      radius: 68,
+      radius: 130,
       damageBonus: 24,
       maxTargets: 5,
       desc: 'Spreads the attached element to nearby enemies, chaining extra elemental reactions!'
@@ -115,9 +117,9 @@ window.EF.CONFIG = {
       name: 'OVERLOAD',
       elements: ['fire', 'lightning'],
       color: '#ff595e',
-      radius: 56,
+      radius: 112,
       damageBonus: 55,
-      pushback: 22,
+      pushback: 42,
       desc: 'Violent pyro-electric blast dealing heavy AoE damage and knocking the enemy chain back!'
     },
     electroCharged: {
@@ -128,7 +130,7 @@ window.EF.CONFIG = {
       duration: 3.5,
       tickInterval: 0.7,
       tickDamage: 16,
-      chainRadius: 72,
+      chainRadius: 140,
       maxChains: 3,
       desc: 'Deals continuous shock damage over time and arcs lightning to nearby soaked enemies.'
     }
@@ -142,8 +144,8 @@ window.EF.CONFIG = {
       cost: 50,
       damage: 14,
       attackSpeed: 1.5,
-      range: 105,
-      projSpeed: 290,
+      range: 210,
+      projSpeed: 540,
       tiers: [
         { level: 1, name: 'Archer', ability: 'Rapid neutral arrows (ignores elemental immunity).' },
         { level: 2, name: 'Elite Archer', ability: 'Twin Shot: fires 2 arrows per volley.' },
@@ -158,8 +160,8 @@ window.EF.CONFIG = {
       cost: 75,
       damage: 22,
       attackSpeed: 0.95,
-      range: 100,
-      projSpeed: 230,
+      range: 195,
+      projSpeed: 430,
       tiers: [
         { level: 1, name: 'Fire Mage', ability: 'Launches Fire orbs that inflict Fire status.' },
         { level: 2, name: 'Pyromancer', ability: 'Ember Splash: small AoE fire scorch on impact.' },
@@ -174,8 +176,8 @@ window.EF.CONFIG = {
       cost: 80,
       damage: 15,
       attackSpeed: 0.9,
-      range: 98,
-      projSpeed: 220,
+      range: 195,
+      projSpeed: 410,
       slowFactor: 0.65,
       slowDuration: 2.2,
       tiers: [
@@ -185,6 +187,23 @@ window.EF.CONFIG = {
         { level: 4, name: 'Cryo Empress', ability: 'Permafrost Aura: strong slow + 3 targets.' }
       ]
     },
+    waterMage: {
+      id: 'waterMage',
+      role: 'Hydro Splash',
+      element: 'water',
+      cost: 70,
+      damage: 18,
+      attackSpeed: 1.0,
+      range: 190,
+      projSpeed: 420,
+      aoeRadius: 48,
+      tiers: [
+        { level: 1, name: 'Water Mage', ability: 'Hurls tidal spheres inflicting Water in a splash area for Freeze & Electro-Charged.' },
+        { level: 2, name: 'Tide Weaver', ability: 'Expanded wave splash (+22px AoE) & slight current slow.' },
+        { level: 3, name: 'Aqua Sage', ability: 'Twin Surge: strikes 2 targets cleanly across nearby lanes.' },
+        { level: 4, name: 'Ocean Sovereign', ability: 'Maelstrom Deluge: 3 targets + wide Hydro splash!' }
+      ]
+    },
     cannonKnight: {
       id: 'cannonKnight',
       role: 'Area Damage',
@@ -192,12 +211,12 @@ window.EF.CONFIG = {
       cost: 100,
       damage: 34,
       attackSpeed: 0.58,
-      range: 92,
-      projSpeed: 195,
-      aoeRadius: 34,
+      range: 180,
+      projSpeed: 370,
+      aoeRadius: 68,
       tiers: [
         { level: 1, name: 'Cannon Knight', ability: 'Heavy iron shells dealing splash AoE damage.' },
-        { level: 2, name: 'Siege Knight', ability: 'Expanded blast radius (+12px AoE).' },
+        { level: 2, name: 'Siege Knight', ability: 'Expanded blast radius (+22px AoE).' },
         { level: 3, name: 'Iron Bastion', ability: 'Concussion Shell: pushes enemies back slightly.' },
         { level: 4, name: 'Dreadnought', ability: 'Siege Barrage: massive blast & armor break.' }
       ]
@@ -209,8 +228,8 @@ window.EF.CONFIG = {
       cost: 85,
       damage: 17,
       attackSpeed: 1.15,
-      range: 112,
-      projSpeed: 270,
+      range: 225,
+      projSpeed: 500,
       tiers: [
         { level: 1, name: 'Wind Ranger', ability: 'Gale blades trigger Swirl on elemental targets.' },
         { level: 2, name: 'Gale Striker', ability: 'Wider Swirl spread & higher wind speed.' },
@@ -225,8 +244,8 @@ window.EF.CONFIG = {
       cost: 110,
       damage: 28,
       attackSpeed: 0.8,
-      range: 108,
-      projSpeed: 320,
+      range: 215,
+      projSpeed: 580,
       chainCount: 2,
       tiers: [
         { level: 1, name: 'Thunder Mage', ability: 'Arcs lightning across 2 foes & applies Lightning.' },
@@ -259,11 +278,11 @@ window.EF.CONFIG = {
     projectileSpeed: {
       id: 'projectileSpeed',
       name: 'Gale Accelerator',
-      desc: 'Boosts projectile travel velocity (+35 px/s per level).',
+      desc: 'Boosts projectile travel velocity (+65 px/s per level).',
       baseCost: 60,
       costMult: 1.5,
       maxLevel: 5,
-      perLevel: 35
+      perLevel: 65
     },
     elementalMastery: {
       id: 'elementalMastery',
@@ -306,124 +325,124 @@ window.EF.CONFIG = {
 
   ENEMIES: {
     goblin: {
-      id: 'goblin', name: 'Goblin Raider', hp: 42, speed: 46, gold: 10, livesCost: 1,
-      element: null, radius: 11, ability: 'Fast swarm unit.',
+      id: 'goblin', name: 'Goblin Raider', hp: 42, speed: 72, gold: 10, livesCost: 1,
+      element: null, radius: 18, ability: 'Fast swarm unit.',
       desc: 'Quick vanguard scout of Malekith’s goblin tribes.'
     },
     goblinArcher: {
-      id: 'goblinArcher', name: 'Goblin Archer', hp: 48, speed: 37, gold: 13, livesCost: 1,
-      element: null, radius: 11, ability: 'Ranged Ambush: briefly disrupts a nearby troop every 5.5s.',
+      id: 'goblinArcher', name: 'Goblin Archer', hp: 48, speed: 58, gold: 13, livesCost: 1,
+      element: null, radius: 18, ability: 'Ranged Ambush: briefly disrupts a nearby troop every 5.5s.',
       desc: 'Fires cursed arrows at defending troops to slow their reload briefly.'
     },
     orc: {
-      id: 'orc', name: 'Armored Orc', hp: 125, speed: 25, gold: 18, livesCost: 2,
-      element: null, radius: 12, armor: 5, ability: 'Iron Hide: reduces flat physical/basic damage by 5.',
+      id: 'orc', name: 'Armored Orc', hp: 125, speed: 40, gold: 18, livesCost: 2,
+      element: null, radius: 20, armor: 5, ability: 'Iron Hide: reduces flat physical/basic damage by 5.',
       desc: 'Heavy brute clad in iron plates. Weak to Melt and Overload.'
     },
     skeletonWarrior: {
-      id: 'skeletonWarrior', name: 'Skeleton Warrior', hp: 72, speed: 34, gold: 15, livesCost: 1,
-      element: null, radius: 11, reviveChance: 0.35, ability: 'Undying Bone: 35% chance to revive once unless slain by Melt/Overload.',
+      id: 'skeletonWarrior', name: 'Skeleton Warrior', hp: 72, speed: 54, gold: 15, livesCost: 1,
+      element: null, radius: 18, reviveChance: 0.35, ability: 'Undying Bone: 35% chance to revive once unless slain by Melt/Overload.',
       desc: 'Risen soldier animated by necromantic sparks.'
     },
     iceGoblin: {
-      id: 'iceGoblin', name: 'Ice Goblin', hp: 68, speed: 42, gold: 14, livesCost: 1,
-      element: 'ice', radius: 11, ability: 'Ice Immunity. Hit with Fire for Melt!',
-      desc: 'Frost-infused goblin thriving inFrozen Dominion blizzards.'
+      id: 'iceGoblin', name: 'Ice Goblin', hp: 68, speed: 66, gold: 14, livesCost: 1,
+      element: 'ice', radius: 18, ability: 'Ice Immunity. Hit with Fire for Melt!',
+      desc: 'Frost-infused goblin thriving in Frozen Dominion blizzards.'
     },
     waterElemental: {
-      id: 'waterElemental', name: 'Water Elemental', hp: 96, speed: 34, gold: 18, livesCost: 1,
-      element: 'water', radius: 11, ability: 'Water Immunity. Hit with Ice to Freeze or Lightning for Electro-Charged!',
+      id: 'waterElemental', name: 'Water Elemental', hp: 96, speed: 54, gold: 18, livesCost: 1,
+      element: 'water', radius: 18, ability: 'Water Immunity. Hit with Ice to Freeze or Lightning for Electro-Charged!',
       desc: 'Living tide spirit that conducts electricity and freezes easily.'
     },
     frostWolf: {
-      id: 'frostWolf', name: 'Frost Wolf', hp: 85, speed: 52, gold: 17, livesCost: 1,
-      element: 'ice', radius: 11, ability: 'Ice Immunity & Sprint: very high movement speed.',
+      id: 'frostWolf', name: 'Frost Wolf', hp: 85, speed: 82, gold: 17, livesCost: 1,
+      element: 'ice', radius: 18, ability: 'Ice Immunity & Sprint: very high movement speed.',
       desc: 'Pack predator of the northern peaks.'
     },
     iceGolem: {
-      id: 'iceGolem', name: 'Ice Golem', hp: 230, speed: 21, gold: 28, livesCost: 2,
-      element: 'ice', radius: 15, isLarge: true, armor: 6, ability: 'Ice Immunity & Frost Armor.',
+      id: 'iceGolem', name: 'Ice Golem', hp: 230, speed: 34, gold: 28, livesCost: 2,
+      element: 'ice', radius: 24, isLarge: true, armor: 6, ability: 'Ice Immunity & Frost Armor.',
       desc: 'Towering glacier construct shattered best by Fire Melt.'
     },
     fireOrc: {
-      id: 'fireOrc', name: 'Fire Orc', hp: 135, speed: 31, gold: 20, livesCost: 2,
-      element: 'fire', radius: 12, ability: 'Fire Immunity. Vulnerable to Ice Melt & Lightning Overload.',
+      id: 'fireOrc', name: 'Fire Orc', hp: 135, speed: 49, gold: 20, livesCost: 2,
+      element: 'fire', radius: 20, ability: 'Fire Immunity. Vulnerable to Ice Melt & Lightning Overload.',
       desc: 'Berserker forged in volcanic ash.'
     },
     fireElemental: {
-      id: 'fireElemental', name: 'Fire Elemental', hp: 110, speed: 37, gold: 21, livesCost: 1,
-      element: 'fire', radius: 11, ability: 'Fire Immunity. Explodes into Overload with Lightning!',
+      id: 'fireElemental', name: 'Fire Elemental', hp: 110, speed: 58, gold: 21, livesCost: 1,
+      element: 'fire', radius: 18, ability: 'Fire Immunity. Explodes into Overload with Lightning!',
       desc: 'Volatile living flame.'
     },
     flameKnight: {
-      id: 'flameKnight', name: 'Flame Knight', hp: 220, speed: 27, gold: 30, livesCost: 2,
-      element: 'fire', radius: 15, isLarge: true, armor: 7, ability: 'Fire Immunity & Blazing Plate.',
+      id: 'flameKnight', name: 'Flame Knight', hp: 220, speed: 43, gold: 30, livesCost: 2,
+      element: 'fire', radius: 24, isLarge: true, armor: 7, ability: 'Fire Immunity & Blazing Plate.',
       desc: 'Elite vanguard of the Burning Wastes.'
     },
     lavaBeast: {
-      id: 'lavaBeast', name: 'Lava Beast', hp: 310, speed: 22, gold: 38, livesCost: 3,
-      element: 'fire', radius: 16, isLarge: true, armor: 8, ability: 'Fire Immunity & Molten Core (regenerates slowly unless chilled).',
+      id: 'lavaBeast', name: 'Lava Beast', hp: 310, speed: 35, gold: 38, livesCost: 3,
+      element: 'fire', radius: 26, isLarge: true, armor: 8, ability: 'Fire Immunity & Molten Core (regenerates slowly unless chilled).',
       desc: 'Colossal magma hound guarding the Fire Core.'
     },
     windHarpy: {
-      id: 'windHarpy', name: 'Storm Harpy', hp: 105, speed: 50, gold: 22, livesCost: 1,
-      element: 'wind', radius: 11, ability: 'Wind Immunity & High Aerial Speed.',
+      id: 'windHarpy', name: 'Storm Harpy', hp: 105, speed: 78, gold: 22, livesCost: 1,
+      element: 'wind', radius: 18, ability: 'Wind Immunity & High Aerial Speed.',
       desc: 'Swift winged terror riding howling tempests.'
     },
     thunderKnight: {
-      id: 'thunderKnight', name: 'Thunder Knight', hp: 235, speed: 32, gold: 34, livesCost: 2,
-      element: 'lightning', radius: 15, isLarge: true, armor: 6, ability: 'Lightning Immunity & Storm Shield.',
+      id: 'thunderKnight', name: 'Thunder Knight', hp: 235, speed: 51, gold: 34, livesCost: 2,
+      element: 'lightning', radius: 24, isLarge: true, armor: 6, ability: 'Lightning Immunity & Storm Shield.',
       desc: 'Armored tempest paladin charged with storm energy.'
     },
     electricElemental: {
-      id: 'electricElemental', name: 'Electric Elemental', hp: 145, speed: 41, gold: 26, livesCost: 2,
-      element: 'lightning', radius: 12, ability: 'Lightning Immunity. Hit with Fire for Overload!',
+      id: 'electricElemental', name: 'Electric Elemental', hp: 145, speed: 65, gold: 26, livesCost: 2,
+      element: 'lightning', radius: 20, ability: 'Lightning Immunity. Hit with Fire for Overload!',
       desc: 'Crackling spark sprite born of pure lightning.'
     },
     voidKnight: {
-      id: 'voidKnight', name: 'Elite Void Knight', hp: 340, speed: 29, gold: 45, livesCost: 3,
-      element: null, radius: 15, isLarge: true, armor: 10, ability: 'Void Surge: periodically dashes slightly & resists 20% raw dmg.',
+      id: 'voidKnight', name: 'Elite Void Knight', hp: 340, speed: 46, gold: 45, livesCost: 3,
+      element: null, radius: 24, isLarge: true, armor: 10, ability: 'Void Surge: periodically dashes slightly & resists 20% raw dmg.',
       desc: 'Malekith’s sworn dark templar.'
     },
     corruptedElemental: {
-      id: 'corruptedElemental', name: 'Corrupted Elemental', hp: 260, speed: 35, gold: 38, livesCost: 2,
-      element: null, radius: 12, dmgReduction: 0.25, ability: 'Abyssal Veil: 25% damage reduction; reactions deal full bonus!',
+      id: 'corruptedElemental', name: 'Corrupted Elemental', hp: 260, speed: 56, gold: 38, livesCost: 2,
+      element: null, radius: 20, dmgReduction: 0.25, ability: 'Abyssal Veil: 25% damage reduction; reactions deal full bonus!',
       desc: 'Elemental spirit twisted by Void Essence.'
     },
     voidBeast: {
-      id: 'voidBeast', name: 'Void Beast', hp: 460, speed: 22, gold: 55, livesCost: 4,
-      element: null, radius: 16, isLarge: true, dmgReduction: 0.35, ability: 'Thick Void Hide: 35% damage reduction.',
+      id: 'voidBeast', name: 'Void Beast', hp: 460, speed: 35, gold: 55, livesCost: 4,
+      element: null, radius: 26, isLarge: true, dmgReduction: 0.35, ability: 'Thick Void Hide: 35% damage reduction.',
       desc: 'Behemoth summoned from the Rift of Shadows.'
     },
 
     // BOSSES
     bossWarlord: {
-      id: 'bossWarlord', name: 'Grommash, Iron Warlord', hp: 1100, speed: 18, gold: 180, livesCost: 10,
-      element: null, radius: 18, armor: 8, isBoss: true, bossType: 'chapter1',
+      id: 'bossWarlord', name: 'Grommash, Iron Warlord', hp: 1100, speed: 29, gold: 180, livesCost: 10,
+      element: null, radius: 30, armor: 8, isBoss: true, bossType: 'chapter1',
       ability: 'War Cry (speeds minions) & Heavy Slam (stuns a troop briefly).',
       desc: 'Commander of the Fallen Kingdom invasion force.'
     },
     bossFrostMonarch: {
-      id: 'bossFrostMonarch', name: 'Vaelor, Frost Monarch', hp: 1650, speed: 18, gold: 230, livesCost: 10,
-      element: 'ice', radius: 18, armor: 8, isBoss: true, bossType: 'chapter2',
+      id: 'bossFrostMonarch', name: 'Vaelor, Frost Monarch', hp: 1650, speed: 29, gold: 230, livesCost: 10,
+      element: 'ice', radius: 30, armor: 8, isBoss: true, bossType: 'chapter2',
       ability: 'Ice Immunity, Blizzard Chill (slows troops) & Ice Guard Summon.',
       desc: 'Usurper of the Frozen Dominion Core.'
     },
     bossMagmaColossus: {
-      id: 'bossMagmaColossus', name: 'Ignarok, Magma Colossus', hp: 2300, speed: 16, gold: 280, livesCost: 10,
-      element: 'fire', radius: 19, armor: 10, isBoss: true, bossType: 'chapter3',
+      id: 'bossMagmaColossus', name: 'Ignarok, Magma Colossus', hp: 2300, speed: 26, gold: 280, livesCost: 10,
+      element: 'fire', radius: 32, armor: 10, isBoss: true, bossType: 'chapter3',
       ability: 'Fire Immunity, Molten Shield & Lava Minion Summon.',
       desc: 'Living volcano forged by Malekith.'
     },
     bossTempestArchon: {
-      id: 'bossTempestArchon', name: 'Zephyra, Tempest Archon', hp: 2900, speed: 21, gold: 340, livesCost: 10,
-      element: 'lightning', radius: 18, armor: 8, isBoss: true, bossType: 'chapter4',
+      id: 'bossTempestArchon', name: 'Zephyra, Tempest Archon', hp: 2900, speed: 34, gold: 340, livesCost: 10,
+      element: 'lightning', radius: 30, armor: 8, isBoss: true, bossType: 'chapter4',
       ability: 'Lightning Immunity, Storm Surge & Harpy Summons.',
       desc: 'Fallen guardian of the Storm of Chaos.'
     },
     malekith: {
-      id: 'malekith', name: 'Malekith, Void Sovereign', hp: 4800, speed: 15, gold: 600, livesCost: 20,
-      element: null, radius: 22, armor: 10, isBoss: true, bossType: 'malekith',
+      id: 'malekith', name: 'Malekith, Void Sovereign', hp: 4800, speed: 24, gold: 600, livesCost: 20,
+      element: null, radius: 36, armor: 10, isBoss: true, bossType: 'malekith',
       ability: 'Void Blast, Dark Corruption, Summon Minions, Void Shield & Elemental Disruption.',
       desc: 'Master of Void Essence seeking absolute dominion over Aetheria.'
     }
@@ -442,12 +461,12 @@ window.EF.CONFIG = {
           id: '1-1', name: 'Whispering Woods', tutorial: true,
           startGold: 180, lives: 20,
           paths: [
-            [[0, 100], [160, 100], [160, 220], [380, 220], [380, 110], [610, 110]]
+            [[0, 170], [220, 170], [290, 85], [470, 95], [440, 290], [210, 310], [220, 470], [560, 480], [660, 230], [880, 160], [930, 390], [790, 485], [1050, 470], [1080, 210], [1220, 210]]
           ],
           slots: [
-            [105, 55], [215, 145], [270, 175], [330, 175], [435, 160], [500, 65], [105, 155], [495, 165]
+            [155, 95], [350, 185], [550, 195], [320, 390], [560, 365], [765, 290], [985, 270], [885, 90], [1055, 530], [1165, 325]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Normal Wave', interval: 1.1, groups: [{ enemy: 'goblin', count: 7 }] },
             { type: 'Mixed Wave', interval: 0.95, groups: [{ enemy: 'goblin', count: 6 }, { enemy: 'goblinArcher', count: 3 }] },
@@ -463,12 +482,12 @@ window.EF.CONFIG = {
           id: '1-2', name: 'Shattered Bridge',
           startGold: 200, lives: 20,
           paths: [
-            [[0, 75], [210, 75], [210, 235], [430, 235], [430, 95], [610, 95]]
+            [[0, 120], [260, 115], [380, 260], [200, 405], [360, 505], [640, 485], [560, 265], [750, 120], [950, 190], [830, 410], [1040, 475], [1120, 280], [1060, 145], [1220, 155]]
           ],
           slots: [
-            [120, 125], [160, 175], [265, 185], [320, 185], [375, 185], [485, 145], [290, 80], [520, 195]
+            [150, 225], [295, 240], [465, 375], [475, 145], [660, 265], [730, 385], [845, 270], [950, 345], [975, 100], [1165, 390]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Fast Wave', interval: 0.85, groups: [{ enemy: 'goblin', count: 10 }] },
             { type: 'Undead Wave', interval: 0.95, groups: [{ enemy: 'skeletonWarrior', count: 6 }, { enemy: 'goblinArcher', count: 4 }] },
@@ -484,13 +503,13 @@ window.EF.CONFIG = {
           id: '1-3', name: 'Citadel Gate (Boss)',
           startGold: 240, lives: 20,
           paths: [
-            [[0, 85], [190, 85], [190, 235], [320, 235], [320, 125], [610, 125]],
-            [[0, 225], [120, 225], [120, 150], [260, 150], [260, 235], [320, 235], [320, 125], [610, 125]]
+            [[0, 130], [230, 100], [380, 200], [260, 355], [450, 455], [650, 315], [840, 160], [1040, 245], [960, 420], [1120, 360], [1220, 240]],
+            [[0, 430], [180, 475], [370, 375], [540, 475], [760, 470], [890, 325], [1040, 245], [960, 420], [1120, 360], [1220, 240]]
           ],
           slots: [
-            [80, 120], [140, 195], [240, 100], [270, 190], [375, 175], [450, 75], [510, 175], [390, 75]
+            [135, 255], [275, 240], [485, 220], [525, 350], [765, 280], [785, 380], [915, 240], [1045, 140], [985, 515], [1165, 455]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Dual Spawn Wave', interval: 0.9, groups: [{ enemy: 'goblin', count: 10 }, { enemy: 'goblinArcher', count: 4 }] },
             { type: 'Armored Wave', interval: 0.95, groups: [{ enemy: 'orc', count: 6 }, { enemy: 'skeletonWarrior', count: 6 }] },
@@ -517,12 +536,12 @@ window.EF.CONFIG = {
           id: '2-1', name: 'Glacial Pass',
           startGold: 240, lives: 20,
           paths: [
-            [[0, 120], [180, 65], [340, 215], [490, 85], [610, 130]]
+            [[0, 210], [210, 105], [420, 145], [300, 320], [490, 475], [710, 440], [640, 200], [870, 110], [1020, 240], [860, 405], [1060, 480], [1140, 280], [1220, 250]]
           ],
           slots: [
-            [115, 165], [180, 125], [260, 95], [335, 150], [415, 195], [485, 145], [240, 200], [545, 75]
+            [140, 290], [260, 215], [410, 345], [530, 260], [570, 365], [750, 290], [935, 240], [965, 390], [1095, 165], [1165, 405]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.9, groups: [{ enemy: 'iceGoblin', count: 8 }, { enemy: 'waterElemental', count: 4 }] },
             { type: 'Fast Wave', interval: 0.8, groups: [{ enemy: 'frostWolf', count: 9 }, { enemy: 'iceGoblin', count: 5 }] },
@@ -538,13 +557,13 @@ window.EF.CONFIG = {
           id: '2-2', name: 'Mirror Lake',
           startGold: 270, lives: 20,
           paths: [
-            [[0, 75], [250, 75], [250, 175], [610, 175]],
-            [[0, 235], [250, 235], [250, 175], [610, 175]]
+            [[0, 125], [250, 95], [410, 220], [560, 120], [720, 290], [900, 340], [1040, 180], [1140, 320], [1220, 310]],
+            [[0, 455], [240, 470], [390, 355], [570, 455], [720, 290], [900, 340], [1040, 180], [1140, 320], [1220, 310]]
           ],
           slots: [
-            [110, 130], [190, 130], [110, 185], [315, 120], [385, 225], [455, 120], [525, 225], [315, 225]
+            [140, 230], [285, 290], [460, 285], [685, 170], [685, 410], [815, 190], [815, 420], [1015, 290], [1015, 425], [1145, 185]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.85, groups: [{ enemy: 'waterElemental', count: 10 }, { enemy: 'iceGoblin', count: 6 }] },
             { type: 'Fast Wave', interval: 0.78, groups: [{ enemy: 'frostWolf', count: 12 }] },
@@ -560,13 +579,13 @@ window.EF.CONFIG = {
           id: '2-3', name: 'Frost Citadel (Boss)',
           startGold: 310, lives: 20,
           paths: [
-            [[0, 70], [170, 70], [170, 155], [440, 155], [440, 95], [610, 95]],
-            [[0, 235], [270, 235], [270, 155], [440, 155], [440, 95], [610, 95]]
+            [[0, 115], [260, 110], [330, 260], [520, 290], [670, 150], [850, 150], [890, 355], [1070, 355], [1070, 180], [1220, 180]],
+            [[0, 460], [280, 475], [470, 430], [610, 330], [750, 440], [890, 355], [1070, 355], [1070, 180], [1220, 180]]
           ],
           slots: [
-            [95, 120], [115, 190], [220, 105], [320, 105], [350, 205], [495, 150], [545, 50], [215, 195]
+            [150, 225], [220, 355], [420, 175], [430, 365], [625, 270], [760, 250], [690, 505], [980, 255], [980, 455], [1160, 295]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.85, groups: [{ enemy: 'iceGoblin', count: 10 }, { enemy: 'waterElemental', count: 6 }] },
             { type: 'Fast Wave', interval: 0.75, groups: [{ enemy: 'frostWolf', count: 12 }, { enemy: 'iceGolem', count: 3 }] },
@@ -592,12 +611,12 @@ window.EF.CONFIG = {
           id: '3-1', name: 'Ashen Canyon',
           startGold: 290, lives: 20,
           paths: [
-            [[0, 95], [140, 95], [140, 225], [320, 225], [320, 75], [480, 75], [480, 195], [610, 195]]
+            [[0, 145], [220, 140], [270, 315], [160, 445], [360, 505], [530, 405], [470, 165], [680, 120], [720, 360], [590, 480], [820, 470], [920, 210], [1080, 190], [1040, 415], [1220, 390]]
           ],
           slots: [
-            [80, 150], [195, 170], [260, 170], [260, 95], [385, 135], [420, 200], [540, 130], [540, 240]
+            [125, 250], [365, 290], [365, 420], [595, 250], [600, 385], [810, 285], [815, 110], [970, 325], [1005, 100], [1165, 290]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.85, groups: [{ enemy: 'fireOrc', count: 8 }, { enemy: 'fireElemental', count: 5 }] },
             { type: 'Heavy Wave', interval: 0.9, groups: [{ enemy: 'flameKnight', count: 5 }, { enemy: 'fireOrc', count: 6 }] },
@@ -613,13 +632,13 @@ window.EF.CONFIG = {
           id: '3-2', name: 'Caldera Crossing',
           startGold: 320, lives: 20,
           paths: [
-            [[0, 65], [290, 65], [290, 155], [610, 155]],
-            [[0, 235], [200, 235], [200, 155], [610, 155]]
+            [[0, 120], [280, 105], [440, 205], [580, 125], [700, 295], [880, 340], [1010, 185], [1120, 310], [1220, 300]],
+            [[0, 455], [220, 475], [380, 365], [520, 430], [700, 295], [880, 340], [1010, 185], [1120, 310], [1220, 300]]
           ],
           slots: [
-            [115, 115], [140, 190], [245, 110], [245, 205], [360, 105], [430, 205], [500, 105], [555, 205]
+            [135, 225], [280, 290], [450, 295], [595, 240], [625, 420], [790, 210], [820, 435], [1005, 270], [1045, 395], [1155, 195]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.8, groups: [{ enemy: 'fireElemental', count: 10 }, { enemy: 'fireOrc', count: 6 }] },
             { type: 'Armored Wave', interval: 0.9, groups: [{ enemy: 'flameKnight', count: 7 }, { enemy: 'lavaBeast', count: 3 }] },
@@ -635,13 +654,13 @@ window.EF.CONFIG = {
           id: '3-3', name: 'Obsidian Spire (Boss)',
           startGold: 360, lives: 20,
           paths: [
-            [[0, 75], [160, 75], [160, 165], [450, 165], [450, 90], [610, 90]],
-            [[0, 230], [280, 230], [280, 165], [450, 165], [450, 90], [610, 90]]
+            [[0, 125], [250, 115], [330, 260], [530, 260], [670, 140], [850, 175], [880, 340], [1060, 340], [1080, 170], [1220, 170]],
+            [[0, 450], [280, 475], [460, 380], [650, 440], [880, 340], [1060, 340], [1080, 170], [1220, 170]]
           ],
           slots: [
-            [90, 125], [115, 185], [220, 115], [335, 115], [360, 215], [505, 150], [545, 48], [210, 200]
+            [145, 225], [235, 360], [425, 175], [440, 330], [605, 280], [740, 255], [730, 480], [970, 245], [970, 440], [1165, 285]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Wave', interval: 0.8, groups: [{ enemy: 'fireOrc', count: 10 }, { enemy: 'fireElemental', count: 8 }] },
             { type: 'Heavy Wave', interval: 0.88, groups: [{ enemy: 'flameKnight', count: 6 }, { enemy: 'lavaBeast', count: 4 }] },
@@ -667,13 +686,13 @@ window.EF.CONFIG = {
           id: '4-1', name: 'Skyward Causeway',
           startGold: 350, lives: 20,
           paths: [
-            [[0, 75], [220, 75], [220, 160], [610, 160]],
-            [[0, 225], [220, 225], [220, 160], [610, 160]]
+            [[0, 125], [240, 100], [390, 210], [550, 140], [720, 290], [920, 210], [1060, 340], [1220, 300]],
+            [[0, 440], [240, 465], [390, 355], [550, 420], [720, 290], [920, 210], [1060, 340], [1220, 300]]
           ],
           slots: [
-            [120, 125], [160, 180], [280, 105], [280, 210], [380, 105], [450, 210], [520, 105], [560, 210]
+            [140, 225], [285, 290], [470, 285], [665, 170], [665, 410], [820, 320], [825, 155], [975, 335], [1030, 195], [1160, 415]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Fast Wave', interval: 0.72, groups: [{ enemy: 'windHarpy', count: 12 }, { enemy: 'electricElemental', count: 5 }] },
             { type: 'Elemental Wave', interval: 0.8, groups: [{ enemy: 'thunderKnight', count: 6 }, { enemy: 'waterElemental', count: 6 }] },
@@ -689,14 +708,14 @@ window.EF.CONFIG = {
           id: '4-2', name: 'Thunder Bastion',
           startGold: 380, lives: 20,
           paths: [
-            [[0, 60], [260, 60], [340, 150], [610, 150]],
-            [[0, 150], [340, 150], [610, 150]],
-            [[0, 240], [260, 240], [340, 150], [610, 150]]
+            [[0, 110], [250, 95], [440, 155], [640, 290], [860, 195], [1030, 335], [1220, 290]],
+            [[0, 290], [250, 260], [450, 320], [640, 290], [860, 195], [1030, 335], [1220, 290]],
+            [[0, 470], [260, 475], [470, 420], [640, 290], [860, 195], [1030, 335], [1220, 290]]
           ],
           slots: [
-            [110, 105], [110, 195], [210, 105], [210, 195], [340, 95], [430, 200], [500, 95], [550, 200]
+            [150, 195], [150, 385], [355, 205], [355, 385], [565, 180], [565, 420], [755, 345], [760, 145], [935, 330], [1130, 195], [1135, 405]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Triple Lane Wave', interval: 0.78, groups: [{ enemy: 'windHarpy', count: 12 }, { enemy: 'electricElemental', count: 8 }] },
             { type: 'Armored Wave', interval: 0.84, groups: [{ enemy: 'thunderKnight', count: 8 }, { enemy: 'flameKnight', count: 4 }] },
@@ -711,13 +730,13 @@ window.EF.CONFIG = {
           id: '4-3', name: 'Eye of the Tempest (Boss)',
           startGold: 420, lives: 20,
           paths: [
-            [[0, 65], [180, 65], [240, 155], [460, 155], [520, 105], [610, 105]],
-            [[0, 235], [180, 235], [240, 155], [460, 155], [520, 105], [610, 105]]
+            [[0, 120], [250, 100], [360, 210], [520, 290], [720, 200], [920, 310], [1060, 185], [1220, 210]],
+            [[0, 460], [250, 465], [360, 360], [520, 290], [720, 200], [920, 310], [1060, 185], [1220, 210]]
           ],
           slots: [
-            [95, 120], [95, 180], [200, 110], [295, 105], [350, 205], [420, 105], [510, 190], [295, 205]
+            [140, 225], [140, 355], [285, 285], [440, 195], [440, 390], [625, 170], [625, 360], [820, 155], [820, 345], [990, 140], [1130, 295]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Fast Wave', interval: 0.72, groups: [{ enemy: 'windHarpy', count: 14 }, { enemy: 'electricElemental', count: 8 }] },
             { type: 'Elemental Wave', interval: 0.8, groups: [{ enemy: 'thunderKnight', count: 8 }, { enemy: 'fireElemental', count: 8 }] },
@@ -743,13 +762,13 @@ window.EF.CONFIG = {
           id: '5-1', name: 'Void Outskirts',
           startGold: 420, lives: 20,
           paths: [
-            [[0, 70], [220, 70], [220, 155], [440, 155], [440, 90], [610, 90]],
-            [[0, 235], [220, 235], [220, 155], [440, 155], [440, 90], [610, 90]]
+            [[0, 125], [250, 115], [350, 250], [520, 175], [680, 320], [880, 320], [980, 175], [1220, 185]],
+            [[0, 455], [250, 470], [420, 380], [680, 320], [880, 320], [980, 175], [1220, 185]]
           ],
           slots: [
-            [115, 120], [115, 185], [275, 105], [335, 205], [395, 105], [495, 150], [545, 55], [275, 205]
+            [145, 225], [190, 365], [435, 130], [435, 290], [635, 200], [600, 420], [780, 225], [780, 415], [1075, 275], [1135, 95]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Void Wave', interval: 0.8, groups: [{ enemy: 'corruptedElemental', count: 8 }, { enemy: 'voidKnight', count: 4 }] },
             { type: 'Mixed Wave', interval: 0.75, groups: [{ enemy: 'windHarpy', count: 10 }, { enemy: 'voidKnight', count: 5 }, { enemy: 'fireElemental', count: 6 }] },
@@ -765,14 +784,14 @@ window.EF.CONFIG = {
           id: '5-2', name: 'Rift Labyrinth',
           startGold: 460, lives: 20,
           paths: [
-            [[0, 60], [250, 60], [320, 150], [610, 150]],
-            [[0, 150], [320, 150], [610, 150]],
-            [[0, 240], [250, 240], [320, 150], [610, 150]]
+            [[0, 110], [240, 95], [440, 155], [640, 290], [850, 190], [1040, 330], [1220, 290]],
+            [[0, 290], [240, 255], [450, 325], [640, 290], [850, 190], [1040, 330], [1220, 290]],
+            [[0, 470], [260, 475], [470, 425], [640, 290], [850, 190], [1040, 330], [1220, 290]]
           ],
           slots: [
-            [115, 105], [115, 195], [215, 105], [215, 195], [360, 100], [420, 200], [490, 100], [545, 200]
+            [150, 195], [150, 385], [355, 205], [355, 390], [565, 180], [575, 420], [755, 345], [760, 145], [945, 325], [1135, 195], [1135, 405]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Triple Void Wave', interval: 0.76, groups: [{ enemy: 'corruptedElemental', count: 10 }, { enemy: 'voidKnight', count: 6 }] },
             { type: 'Armored Wave', interval: 0.8, groups: [{ enemy: 'voidBeast', count: 5 }, { enemy: 'iceGolem', count: 4 }, { enemy: 'flameKnight', count: 4 }] },
@@ -788,13 +807,13 @@ window.EF.CONFIG = {
           id: '5-3', name: 'Throne of Shadows (FINAL BOSS)',
           startGold: 540, lives: 25,
           paths: [
-            [[0, 75], [170, 75], [230, 160], [440, 160], [440, 100], [610, 100]],
-            [[0, 230], [170, 230], [230, 160], [440, 160], [440, 100], [610, 100]]
+            [[0, 125], [240, 105], [350, 215], [500, 295], [690, 185], [890, 300], [1040, 180], [1220, 200]],
+            [[0, 455], [240, 465], [360, 360], [500, 295], [690, 185], [890, 300], [1040, 180], [1220, 200]]
           ],
           slots: [
-            [95, 125], [95, 180], [200, 110], [285, 108], [345, 208], [395, 108], [505, 155], [545, 52], [285, 208]
+            [140, 225], [140, 355], [285, 290], [435, 190], [435, 395], [595, 160], [615, 370], [800, 145], [800, 345], [985, 125], [1120, 295]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Void Vanguard', interval: 0.75, groups: [{ enemy: 'corruptedElemental', count: 10 }, { enemy: 'voidKnight', count: 6 }] },
             { type: 'Abyssal Legion', interval: 0.78, groups: [{ enemy: 'voidBeast', count: 5 }, { enemy: 'thunderKnight', count: 5 }, { enemy: 'flameKnight', count: 5 }] },
@@ -827,13 +846,13 @@ window.EF.CONFIG = {
           id: 'S-1', name: 'Astral Convergence',
           startGold: 520, lives: 20,
           paths: [
-            [[0, 65], [220, 65], [320, 155], [610, 155]],
-            [[0, 240], [220, 240], [320, 155], [610, 155]]
+            [[0, 125], [250, 95], [430, 200], [640, 300], [860, 205], [1040, 315], [1220, 295]],
+            [[0, 460], [250, 475], [430, 385], [640, 300], [860, 205], [1040, 315], [1220, 295]]
           ],
           slots: [
-            [110, 120], [110, 185], [210, 120], [210, 185], [360, 100], [420, 210], [490, 100], [550, 210]
+            [145, 225], [205, 365], [345, 290], [520, 185], [525, 415], [750, 185], [750, 395], [955, 190], [950, 405], [1135, 200]
           ],
-          launcherPos: [320, 315],
+          launcherPos: [640, 648],
           waves: [
             { type: 'Elemental Convergence', interval: 0.72, groups: [{ enemy: 'iceGoblin', count: 8 }, { enemy: 'waterElemental', count: 8 }, { enemy: 'fireElemental', count: 8 }] },
             { type: 'Storm & Void', interval: 0.72, groups: [{ enemy: 'windHarpy', count: 10 }, { enemy: 'electricElemental', count: 8 }, { enemy: 'voidKnight', count: 5 }] },

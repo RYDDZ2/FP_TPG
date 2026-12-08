@@ -144,14 +144,14 @@ window.EF.Enemy = class Enemy {
       if (this.abilityTimer <= 0) {
         if (this.typeId === 'goblinArcher') {
           this.abilityTimer = 5.5;
-          const nearbyTroop = game.troopManager.troops.find((t) => Math.hypot(t.x - this.x, t.y - this.y) < 115);
+          const nearbyTroop = game.troopManager.troops.find((t) => Math.hypot(t.x - this.x, t.y - this.y) < 210);
           if (nearbyTroop) {
             nearbyTroop.disruptTimer = 1.6;
             game.addLightningArc(this.x, this.y, nearbyTroop.x, nearbyTroop.y, '#ff6b6b');
           }
         } else if (this.typeId === 'voidKnight') {
           this.abilityTimer = 6.0;
-          this.distance += 14;
+          this.distance += 24;
           game.spawnParticles(this.x, this.y, '#a855f7', 6, 40);
         }
       }

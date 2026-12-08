@@ -16,7 +16,7 @@ window.EF.Projectile = class Projectile {
     this.y = opts.y || 0;
     this.vx = opts.vx || 0;
     this.vy = opts.vy || 0;
-    this.speed = opts.speed || 260;
+    this.speed = opts.speed || 500;
     this.damage = opts.damage || 15;
     this.element = opts.element || 'neutral';
     this.radius = opts.radius || 5;
@@ -35,7 +35,7 @@ window.EF.Projectile = class Projectile {
     this.swirlRadiusBonus = opts.swirlRadiusBonus || 0;
     this.targetEnemy = opts.targetEnemy || null; // Optional homing for troop shots
     this.hitIds = new Set();
-    this.life = opts.life || 2.5;
+    this.life = opts.life || 3.5;
     this.trail = [];
   }
 
@@ -66,7 +66,9 @@ window.EF.Projectile = class Projectile {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
-    if (this.x < -20 || this.x > 660 || this.y < -20 || this.y > 380) {
+    const w = (window.EF && window.EF.CONFIG && window.EF.CONFIG.WORLD_WIDTH) || 1280;
+    const h = (window.EF && window.EF.CONFIG && window.EF.CONFIG.WORLD_HEIGHT) || 720;
+    if (this.x < -30 || this.x > w + 30 || this.y < -30 || this.y > h + 30) {
       this.active = false;
     }
   }

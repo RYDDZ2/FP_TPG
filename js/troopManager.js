@@ -52,7 +52,7 @@ window.EF.TroopManager = class TroopManager {
     this.game.ui.hideTroopInspector();
   }
 
-  findSlotAt(x, y, radius = 16) {
+  findSlotAt(x, y, radius = 26) {
     let best = null;
     let bestDist = radius;
     for (const slot of this.slots) {
@@ -66,7 +66,7 @@ window.EF.TroopManager = class TroopManager {
   }
 
   handleCanvasClick(x, y) {
-    const slot = this.findSlotAt(x, y, 17);
+    const slot = this.findSlotAt(x, y, 28);
     if (!slot) {
       // Clicked open battlefield: if inspector/merge was open, keep or close inspector; let launcher fire
       if (this.mergeSourceTroop) {

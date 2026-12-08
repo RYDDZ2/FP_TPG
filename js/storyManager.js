@@ -24,10 +24,19 @@ window.EF.StoryManager = class StoryManager {
     this.elOverlay = document.getElementById('vn-overlay');
     this.elSceneWrap = document.getElementById('vn-scene-art');
     this.elSceneCanvas = document.getElementById('vn-scene-canvas');
-    this.elPortraitCanvas = document.getElementById('vn-portrait-canvas');
-    this.elSpeaker = document.getElementById('vn-speaker-name');
-    this.elRole = document.getElementById('vn-speaker-role');
+    this.elLeftWrap = document.getElementById('vn-left-wrap');
+    this.elRightWrap = document.getElementById('vn-right-wrap');
+    this.elLeftCanvas = document.getElementById('vn-portrait-left');
+    this.elRightCanvas = document.getElementById('vn-portrait-right');
+    this.elLeftPlate = document.getElementById('vn-nameplate-left');
+    this.elRightPlate = document.getElementById('vn-nameplate-right');
+    this.elLeftName = document.getElementById('vn-name-left');
+    this.elLeftRole = document.getElementById('vn-role-left');
+    this.elRightName = document.getElementById('vn-name-right');
+    this.elRightRole = document.getElementById('vn-role-right');
     this.elText = document.getElementById('vn-text');
+    this.leftChar = null;
+    this.rightChar = null;
 
     this.elTutBanner = document.getElementById('tutorial-banner');
     this.elTutBadge = document.getElementById('tutorial-step-badge');
@@ -42,6 +51,50 @@ window.EF.StoryManager = class StoryManager {
     this.elTutNext.addEventListener('click', () => this.advanceTutorialStep());
   }
 
+  assignDialogueSides(lines) {
+    const villainIds = new Set(['warlord', 'malekith']);
+    const unique = [];
+    for (const ln of lines) {
+      const id = ln.portrait || ln.speaker;
+      if (!unique.some((u) => u.id === id)) {
+        unique.push({
+          id,
+          speaker: ln.speaker,
+          role: ln.role || '',
+          portrait: ln.portrait || 'commander'
+        });
+      }
+    }
+
+    this.leftChar = null;
+    this.rightChar = null;
+    for (const c of unique) {
+      if (villainIds.has(c.portrait) && !this.rightChar) {
+        this.rightChar = c;
+      } else if (!this.leftChar) {
+        this.leftChar = c;
+      } else if (!this.rightChar) {
+        this.rightChar = c;
+      }
+    }
+    if (!this.leftChar && this.rightChar) {
+      this.leftChar = this.rightChar;
+      this.rightChar = null;
+    }
+  }
+
+  drawPortraitSide(canvas, charObj) {
+    if (!canvas) return;
+    const pCtx = canvas.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!charObj) return;
+    const portrait = this.game.assets.getSprite(`portrait_${charObj.portrait || 'commander'}`);
+    if (portrait) {
+      pCtx.drawImage(portrait, 0, 0, canvas.width, canvas.height);
+    }
+  }
+
   startDialogue(lines, onComplete = null) {
     if (!lines || lines.length === 0) {
       if (onComplete) onComplete();
@@ -51,6 +104,7 @@ window.EF.StoryManager = class StoryManager {
     this.queue = lines;
     this.index = 0;
     this.onComplete = onComplete;
+    this.assignDialogueSides(lines);
     this.isOpen = true;
     this.elOverlay.classList.remove('hidden');
     this.renderCurrentLine();
@@ -83,21 +137,47 @@ window.EF.StoryManager = class StoryManager {
       return;
     }
 
-    this.elSpeaker.textContent = line.speaker;
-    this.elRole.textContent = line.role || '';
+    const lineId = line.portrait || line.speaker;
+    let activeSide = 'left';
+    if (this.rightChar && (this.rightChar.id === lineId || line.side === 'right')) {
+      activeSide = 'right';
+      this.rightChar = { id: lineId, speaker: line.speaker, role: line.role || '', portrait: line.portrait || this.rightChar.portrait };
+    } else {
+      this.leftChar = { id: lineId, speaker: line.speaker, role: line.role || '', portrait: line.portrait || 'commander' };
+    }
+
+    // Update left portrait & nameplate
+    if (this.leftChar) {
+      this.elLeftName.textContent = this.leftChar.speaker;
+      this.elLeftRole.textContent = this.leftChar.role;
+      this.drawPortraitSide(this.elLeftCanvas, this.leftChar);
+      this.elLeftWrap.classList.remove('is-hidden', 'is-active', 'is-inactive');
+      this.elLeftPlate.classList.remove('is-hidden', 'is-inactive');
+      this.elLeftWrap.classList.add(activeSide === 'left' ? 'is-active' : 'is-inactive');
+      if (activeSide !== 'left') this.elLeftPlate.classList.add('is-inactive');
+    } else {
+      this.elLeftWrap.classList.add('is-hidden');
+      this.elLeftPlate.classList.add('is-hidden');
+    }
+
+    // Update right portrait & nameplate
+    if (this.rightChar) {
+      this.elRightName.textContent = this.rightChar.speaker;
+      this.elRightRole.textContent = this.rightChar.role;
+      this.drawPortraitSide(this.elRightCanvas, this.rightChar);
+      this.elRightWrap.classList.remove('is-hidden', 'is-active', 'is-inactive');
+      this.elRightPlate.classList.remove('is-hidden', 'is-inactive');
+      this.elRightWrap.classList.add(activeSide === 'right' ? 'is-active' : 'is-inactive');
+      if (activeSide !== 'right') this.elRightPlate.classList.add('is-inactive');
+    } else {
+      this.elRightWrap.classList.add('is-hidden');
+      this.elRightPlate.classList.add('is-hidden');
+    }
+
     this.fullText = line.text;
     this.shownChars = 0;
     this.typeTimer = 0;
     this.elText.textContent = '';
-
-    // Draw 64x64 pixel portrait 1:1
-    const pCtx = this.elPortraitCanvas.getContext('2d');
-    pCtx.imageSmoothingEnabled = false;
-    pCtx.clearRect(0, 0, 64, 64);
-    const portrait = this.game.assets.getSprite(`portrait_${line.portrait || 'commander'}`);
-    if (portrait) {
-      pCtx.drawImage(portrait, 0, 0, 64, 64);
-    }
 
     // Optional prologue pixel-art scene banner
     if (line.scene) {

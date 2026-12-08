@@ -305,7 +305,9 @@ window.EF.Game = class Game {
     if (this.state !== 'playing') return;
 
     const keyMap = { '1': 'neutral', '2': 'ice', '3': 'water', '4': 'fire', '5': 'wind', '6': 'lightning' };
-    if (keyMap[e.key]) {
+    if (e.key === '0') {
+      this.launcher.selectElement('random');
+    } else if (keyMap[e.key]) {
       this.launcher.selectElement(keyMap[e.key]);
     } else if (e.key === 'q' || e.key === 'Q') {
       this.launcher.swapCurrentNext();
@@ -338,7 +340,7 @@ window.EF.Game = class Game {
     this.launcher.update(dt, this.input.mouseX, this.input.mouseY);
 
     // Hold left mouse button to fire Primal Launcher continuously
-    if (this.input.isPointerDown && !this.troopManager.pendingShopType && !this.troopManager.findSlotAt(this.input.mouseX, this.input.mouseY, 17)) {
+    if (this.input.isPointerDown && !this.troopManager.pendingShopType && !this.troopManager.findSlotAt(this.input.mouseX, this.input.mouseY, 28)) {
       this.launcher.fire(this.input.mouseX, this.input.mouseY);
     }
 
@@ -406,13 +408,18 @@ window.EF.Game = class Game {
       }
     };
 
-    // AoE Splash (Cannon Knight / Pyromancer Lv2+)
+    // AoE Splash (Cannon Knight / Pyromancer Lv2+ / Water Mage)
     if (proj.aoeRadius > 0) {
-      this.addRingEffect(proj.x, proj.y, proj.aoeRadius, proj.element === 'fire' ? '#ff6b35' : '#ffd866');
-      this.spawnParticles(proj.x, proj.y, proj.element === 'fire' ? '#ff6b35' : '#cbd5e1', 10, 60);
+      const ringCol = proj.element === 'fire' ? '#ff6b35' : (proj.element === 'water' ? '#38bdf8' : '#ffd866');
+      const partCol = proj.element === 'fire' ? '#ff6b35' : (proj.element === 'water' ? '#7dd3fc' : '#cbd5e1');
+      this.addRingEffect(proj.x, proj.y, proj.aoeRadius, ringCol);
+      this.spawnParticles(proj.x, proj.y, partCol, 12, 85);
       const targets = this.enemyManager.getEnemiesInRadius(proj.x, proj.y, proj.aoeRadius);
       for (const t of targets) {
         const ratio = t === enemy ? 1 : 0.65;
+        if (proj.slowFactor > 0 && !this.elementalSystem.isImmune(t, proj.element)) {
+          t.applySlow(proj.slowFactor, proj.slowDuration);
+        }
         applySpecialEffects(t);
         this.applyHitToEnemy(t, Math.round(proj.damage * ratio), proj.element, proj.isCrit, proj.masteryBonus, proj.swirlRadiusBonus);
         if (proj.pushback > 0) this.enemyManager.pushbackEnemy(t, proj.pushback);

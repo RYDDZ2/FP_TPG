@@ -148,7 +148,7 @@
       <main class="battlefield-stage">
         <canvas id="game-bg-canvas" width="480" height="270"></canvas>
         <div class="canvas-wrapper" id="canvas-wrapper">
-          <canvas id="game-canvas" width="960" height="540"></canvas>
+          <canvas id="game-canvas" width="1280" height="720"></canvas>
 
           <!-- Contextual Selected Troop Inspector Overlay -->
           <div id="troop-inspector" class="troop-inspector pixel-panel hidden">
@@ -188,19 +188,34 @@
             <div id="vn-scene-art" class="vn-scene-art hidden">
               <canvas id="vn-scene-canvas" width="320" height="140"></canvas>
             </div>
-            <div class="vn-dialogue-box pixel-panel-dark">
-              <div class="vn-portrait-frame pixel-panel">
-                <canvas id="vn-portrait-canvas" width="64" height="64"></canvas>
-              </div>
-              <div class="vn-content">
-                <div class="vn-speaker-row">
-                  <span id="vn-speaker-name" class="vn-speaker-name">Commander</span>
-                  <span id="vn-speaker-role" class="vn-speaker-role">Primal Wielder</span>
+            <div class="vn-stage">
+              <div class="vn-portraits-layer">
+                <div id="vn-left-wrap" class="vn-bust-wrap vn-bust-left">
+                  <canvas id="vn-portrait-left" width="128" height="128"></canvas>
                 </div>
-                <p id="vn-text" class="vn-text"></p>
-                <div class="vn-controls">
-                  <button id="btn-vn-skip" class="pixel-btn pixel-btn-xs">Skip</button>
-                  <button id="btn-vn-next" class="pixel-btn pixel-btn-xs pixel-btn-primary">Next</button>
+                <div id="vn-right-wrap" class="vn-bust-wrap vn-bust-right">
+                  <canvas id="vn-portrait-right" width="128" height="128"></canvas>
+                </div>
+              </div>
+              <div class="vn-dialogue-frame">
+                <div class="vn-nameplates-row">
+                  <div id="vn-nameplate-left" class="vn-nameplate vn-nameplate-left">
+                    <span id="vn-name-left" class="vn-plate-name">Commander</span>
+                    <span id="vn-role-left" class="vn-plate-role">Primal Wielder</span>
+                  </div>
+                  <div id="vn-nameplate-right" class="vn-nameplate vn-nameplate-right">
+                    <span id="vn-name-right" class="vn-plate-name">Lyra</span>
+                    <span id="vn-role-right" class="vn-plate-role">Royal Strategist</span>
+                  </div>
+                </div>
+                <div class="vn-dialogue-box pixel-panel-dark">
+                  <div class="vn-content">
+                    <p id="vn-text" class="vn-text"></p>
+                    <div class="vn-controls">
+                      <button id="btn-vn-skip" class="pixel-btn pixel-btn-xs">Skip</button>
+                      <button id="btn-vn-next" class="pixel-btn pixel-btn-xs pixel-btn-primary">Next</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -212,7 +227,7 @@
       <footer class="game-hud-bottom pixel-panel">
         <!-- Elemental Selector + Zuma Queue -->
         <div class="hud-section launcher-panel">
-          <div class="section-mini-title">Launcher <span class="key-hint">keys 1–6 pick an element, Q swaps</span></div>
+          <div class="section-mini-title">Launcher <span class="key-hint">0 Free Random • 1 Neutral • 2–6 Element (5g) • Q swap</span></div>
           <div class="launcher-controls-row">
             <div class="orb-queue-box" title="Current &amp; Next Queued Orb (Right-Click or Q to swap)">
               <div class="orb-slot current-orb">
@@ -408,7 +423,7 @@
           <h4>Controls</h4>
           <ul class="controls-list">
             <li><strong>Mouse Move + Left Click:</strong> Aim &amp; Fire Primal Launcher</li>
-            <li><strong>Keys 1 - 6:</strong> Select Element (1:Neutral, 2:Ice, 3:Water, 4:Fire, 5:Wind, 6:Lightning)</li>
+            <li><strong>Keys 0 - 6:</strong> 0: Free Random Orb, 1: Neutral (Free), 2-6: Manual Element (5g/shot)</li>
             <li><strong>Right-Click or Q:</strong> Swap Current &amp; Next Queued Orb</li>
             <li><strong>Click Troop Shop -&gt; Click Slot:</strong> Deploy Troop</li>
             <li><strong>Click Placed Troop:</strong> Inspect, Merge with matching Troop, or Sell</li>

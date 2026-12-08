@@ -1,6 +1,6 @@
 /**
  * inputManager.js
- * Maps mouse pointer coordinates cleanly to 640x360 internal Canvas space
+ * Maps mouse pointer coordinates cleanly to internal 1280x720 Canvas space
  * and dispatches keyboard shortcuts.
  */
 window.EF = window.EF || {};
@@ -9,8 +9,8 @@ window.EF.InputManager = class InputManager {
   constructor(canvas, game) {
     this.canvas = canvas;
     this.game = game;
-    this.mouseX = 320;
-    this.mouseY = 180;
+    this.mouseX = 640;
+    this.mouseY = 360;
     this.isPointerDown = false;
     this.bindEvents();
   }

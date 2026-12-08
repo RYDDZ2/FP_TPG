@@ -1,8 +1,8 @@
 /**
  * renderer.js
- * 960x540 (16:9) Pixel-Perfect Canvas Renderer.
- * Maps 640x360 logical world coordinates cleanly to 960x540 (1.5x) while
- * drawing all 48x48, 64x64, 96x96, 112x112, and 24x24 pixel assets at 1:1 native pixel density.
+ * 1280x720 (16:9) Pixel-Perfect Canvas Renderer.
+ * Renders the 2x expanded logical world cleanly with pixel-crisp sprite drawing,
+ * smooth winding Catmull-Rom Zuma paths, scenery trees/rocks, and launcher dais.
  */
 window.EF = window.EF || {};
 
@@ -19,7 +19,7 @@ window.EF.Renderer = class Renderer {
   }
 
   getScale() {
-    return window.EF.CONFIG.RENDER_SCALE || 1.5;
+    return window.EF.CONFIG.RENDER_SCALE || 1;
   }
 
   sx(wx) {
@@ -48,9 +48,9 @@ window.EF.Renderer = class Renderer {
 
     const biome = this.game.currentBiome || 'forest';
     const candidates = [
-      [34, 34], [128, 32], [238, 36], [348, 32], [456, 36], [568, 34],
-      [42, 256], [142, 258], [242, 256], [402, 256], [502, 258], [596, 250],
-      [56, 148], [312, 142], [462, 142], [574, 186], [202, 74], [520, 74]
+      [56, 56], [190, 52], [350, 58], [520, 52], [700, 56], [890, 54], [1080, 58], [1210, 66],
+      [68, 512], [235, 515], [410, 512], [585, 518], [760, 514], [940, 516], [1120, 514], [1215, 505],
+      [88, 285], [320, 225], [510, 290], [670, 210], [875, 295], [1055, 250], [1175, 365], [275, 420]
     ];
 
     for (let i = 0; i < candidates.length; i++) {
@@ -58,7 +58,7 @@ window.EF.Renderer = class Renderer {
       let blocked = false;
       for (const path of this.game.pathManager.paths) {
         for (const seg of path.segments) {
-          if (this.distToSegment(cx, cy, seg.x1, seg.y1, seg.x2, seg.y2) < 35) {
+          if (this.distToSegment(cx, cy, seg.x1, seg.y1, seg.x2, seg.y2) < 56) {
             blocked = true;
             break;
           }
@@ -68,12 +68,12 @@ window.EF.Renderer = class Renderer {
       if (blocked) continue;
 
       for (const sl of this.game.troopManager.slots) {
-        if (Math.hypot(cx - sl.x, cy - sl.y) < 32) {
+        if (Math.hypot(cx - sl.x, cy - sl.y) < 52) {
           blocked = true;
           break;
         }
       }
-      if (blocked || Math.hypot(cx - this.game.launcher.x, cy - this.game.launcher.y) < 58) continue;
+      if (blocked || Math.hypot(cx - this.game.launcher.x, cy - this.game.launcher.y) < 95) continue;
 
       const propKey = this.game.assets.getSprite(`prop_${biome}_1`) && (i % 3 === 1)
         ? `prop_${biome}_1`
@@ -86,16 +86,16 @@ window.EF.Renderer = class Renderer {
     // Precompute deterministic fantasy cobblestones along all paths
     for (let pIdx = 0; pIdx < this.game.pathManager.paths.length; pIdx++) {
       const path = this.game.pathManager.paths[pIdx];
-      for (let d = 12; d < path.totalLength - 12; d += 11) {
+      for (let d = 18; d < path.totalLength - 18; d += 18) {
         const sample = this.game.pathManager.sampleAtDistance(pIdx, d);
         const perp = sample.angle + Math.PI / 2;
-        const offset = (((d * 17 + pIdx * 11) % 13) - 6);
+        const offset = (((d * 17 + pIdx * 11) % 23) - 11);
         this.roadCobbles.push({
           x: sample.x + Math.cos(perp) * offset,
           y: sample.y + Math.sin(perp) * offset,
-          w: 4 + ((d * 3) % 4),
-          h: 3 + (d % 2),
-          shade: d % 22 === 0 ? 1 : 0
+          w: 5 + ((d * 3) % 4),
+          h: 3 + (d % 3),
+          shade: d % 36 === 0 ? 1 : 0
         });
       }
     }
@@ -145,18 +145,18 @@ window.EF.Renderer = class Renderer {
       }
     }
 
-    // Crafted Stone Battlement Launcher Terrace at bottom (y >= 286 world -> 429px)
-    const terraceY = this.sy(286);
+    // Crafted Stone Battlement Launcher Terrace at bottom (y >= 576 in 1280x720 world)
+    const terraceY = this.sy(576);
     ctx.fillStyle = 'rgba(13, 9, 22, 0.72)';
     ctx.fillRect(0, terraceY, W, H - terraceY);
     // Stone brick trim border
     ctx.fillStyle = '#1b1429';
-    ctx.fillRect(0, terraceY - 4, W, 6);
+    ctx.fillRect(0, terraceY - 5, W, 8);
     ctx.fillStyle = '#6f5aa1';
-    ctx.fillRect(0, terraceY - 4, W, 2);
-    for (let bx = 0; bx < W; bx += 24) {
+    ctx.fillRect(0, terraceY - 5, W, 2);
+    for (let bx = 0; bx < W; bx += 32) {
       ctx.fillStyle = '#4e3f73';
-      ctx.fillRect(bx + 2, terraceY - 2, 20, 3);
+      ctx.fillRect(bx + 2, terraceY - 3, 28, 4);
     }
   }
 
@@ -184,17 +184,17 @@ window.EF.Renderer = class Renderer {
 
       // Soft terrain-to-road transition
       ctx.strokeStyle = pathPalette.grassEdge;
-      ctx.lineWidth = Math.round(31 * S);
+      ctx.lineWidth = Math.round(52 * S);
       ctx.stroke();
 
       // Road outer bevel border
       ctx.strokeStyle = pathPalette.outer;
-      ctx.lineWidth = Math.round(26 * S);
+      ctx.lineWidth = Math.round(44 * S);
       ctx.stroke();
 
       // Road dirt/stone surface
       ctx.strokeStyle = pathPalette.inner;
-      ctx.lineWidth = Math.round(21 * S);
+      ctx.lineWidth = Math.round(35 * S);
       ctx.stroke();
     }
 
@@ -265,7 +265,7 @@ window.EF.Renderer = class Renderer {
     const S = this.getScale();
     const mx = this.game.input.mouseX;
     const my = this.game.input.mouseY;
-    const hoveredSlot = tm.findSlotAt(mx, my, 18);
+    const hoveredSlot = tm.findSlotAt(mx, my, 28);
 
     if (tm.selectedTroop) {
       const st = tm.selectedTroop.getStats();
@@ -465,11 +465,11 @@ window.EF.Renderer = class Renderer {
     ctx.save();
     ctx.strokeStyle = elCfg ? elCfg.glow : '#fff';
     ctx.globalAlpha = 0.38;
-    ctx.setLineDash([6, 9]);
-    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 12]);
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + Math.cos(l.angle) * (150 * S), ly + Math.sin(l.angle) * (150 * S));
+    ctx.lineTo(lx + Math.cos(l.angle) * (260 * S), ly + Math.sin(l.angle) * (260 * S));
     ctx.stroke();
     ctx.restore();
 
@@ -477,32 +477,32 @@ window.EF.Renderer = class Renderer {
     ctx.save();
     ctx.strokeStyle = elCfg ? elCfg.color : '#ffd866';
     ctx.globalAlpha = 0.48;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(lx, ly, 34, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 54, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
     const nodeCols = ['#7ee8fa', '#3b82f6', '#ff6b35', '#52d681', '#c084fc'];
     for (let i = 0; i < 5; i++) {
       const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2 + this.time * 0.5;
-      const nx = Math.round(lx + Math.cos(ang) * 34);
-      const ny = Math.round(ly + Math.sin(ang) * 34);
+      const nx = Math.round(lx + Math.cos(ang) * 54);
+      const ny = Math.round(ly + Math.sin(ang) * 54);
       ctx.fillStyle = '#120c1c';
-      ctx.fillRect(nx - 3, ny - 3, 6, 6);
+      ctx.fillRect(nx - 4, ny - 4, 8, 8);
       ctx.fillStyle = nodeCols[i];
-      ctx.fillRect(nx - 2, ny - 2, 4, 4);
+      ctx.fillRect(nx - 3, ny - 3, 6, 6);
     }
 
     // Ornate Stone & Gold Pedestal
     ctx.fillStyle = '#120c1c';
-    ctx.fillRect(lx - 26, ly - 22, 52, 44);
+    ctx.fillRect(lx - 42, ly - 32, 84, 64);
     ctx.fillStyle = '#9e6f20';
-    ctx.fillRect(lx - 24, ly - 20, 48, 40);
+    ctx.fillRect(lx - 39, ly - 29, 78, 58);
     ctx.fillStyle = '#ffd866';
-    ctx.fillRect(lx - 24, ly - 20, 48, 3);
+    ctx.fillRect(lx - 39, ly - 29, 78, 4);
     ctx.fillStyle = '#2d2342';
-    ctx.fillRect(lx - 18, ly - 14, 36, 28);
+    ctx.fillRect(lx - 29, ly - 20, 58, 40);
 
     // Rotating Runic Cannon Barrel
     ctx.save();
@@ -510,26 +510,26 @@ window.EF.Renderer = class Renderer {
     ctx.rotate(l.angle);
     const rx = -Math.round(l.recoilOffset * S);
     ctx.fillStyle = '#120c1c';
-    ctx.fillRect(rx - 6, -11, 38, 22);
+    ctx.fillRect(rx - 8, -14, 56, 28);
     ctx.fillStyle = '#e6b84c';
-    ctx.fillRect(rx - 4, -9, 34, 18);
+    ctx.fillRect(rx - 6, -12, 51, 24);
     ctx.fillStyle = '#4e3f73';
-    ctx.fillRect(rx - 2, -6, 24, 12);
+    ctx.fillRect(rx - 3, -8, 36, 16);
     ctx.fillStyle = '#fff5bd';
-    ctx.fillRect(rx + 26, -7, 4, 14);
+    ctx.fillRect(rx + 39, -9, 6, 18);
 
     if (l.muzzleFlashTimer > 0) {
       ctx.fillStyle = elCfg.glow;
-      ctx.fillRect(rx + 30, -9, 12, 18);
+      ctx.fillRect(rx + 45, -12, 16, 24);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(rx + 32, -5, 8, 10);
+      ctx.fillRect(rx + 48, -7, 11, 14);
     }
     ctx.restore();
 
-    // Active 24x24 Elemental Orb inside Launcher core
+    // Active Elemental Orb inside Launcher core
     const orbSpr = this.game.assets.getSprite(`orb_${l.currentElement}`);
     if (orbSpr) {
-      ctx.drawImage(orbSpr, lx - 12, ly - 12);
+      ctx.drawImage(orbSpr, lx - 16, ly - 16, 32, 32);
     }
   }
 
